@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer AI System | Dynamic Process Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+    }
+
+    [data-theme="dark"] {
+      --bg: #090d16;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-light: rgba(59, 130, 246, 0.15);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-height: 100vh;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      vertical-align: middle;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-title h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      color: white;
+    }
+
+    /* Top AI & Tool Interaction List */
+    .mcp-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .interaction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 0.75rem;
+    }
+
+    .interaction-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    textarea,
+    select,
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    textarea:focus,
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Styled Tables for Markdown Output */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .styled-table th {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--primary);
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      border-bottom: 2px solid var(--border);
+      font-weight: 600;
+    }
+
+    .styled-table td {
+      padding: 0.55rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .styled-table tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Module 10C: Vertical Zig-Zag Map Container & Animated SVG Layer */
+    .zigzag-map-container {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      height: 480px;
+      overflow: hidden;
+      padding: 1rem;
+    }
+
+    .zigzag-svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .zigzag-flow-line {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      stroke-dasharray: 6 6;
+      fill: none;
+      animation: flowMotion 1.2s linear infinite;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .zigzag-flow-line.visible {
+      opacity: 0.85;
+    }
+
+    @keyframes flowMotion {
+      from {
+        stroke-dashoffset: 24;
+      }
+
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Absolute Positioned Zig-Zag Nodes */
+    .zigzag-node {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      opacity: 0.25;
+      transform: scale(0.9);
+      transition: all 0.5s ease;
+    }
+
+    .zigzag-node.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .zigzag-node-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .zigzag-node.active .zigzag-node-circle {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+      animation: pulseGlow 1.5s infinite alternate;
+    }
+
+    .zigzag-node.completed .zigzag-node-circle {
+      border-color: var(--success);
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    @keyframes pulseGlow {
+      from {
+        transform: scale(1);
+      }
+
+      to {
+        transform: scale(1.12);
+      }
+    }
+
+    /* Positioning Coordinates for 6 Nodes */
+    #node_user_input {
+      top: 20px;
+      left: 30%;
+      transform: translateX(-50%);
+    }
+
+    #node_translation {
+      top: 95px;
+      left: 70%;
+      transform: translateX(-50%);
+    }
+
+    #node_planner {
+      top: 170px;
+      left: 30%;
+      transform: translateX(-50%);
+    }
+
+    #node_mcp_executor {
+      top: 245px;
+      left: 70%;
+      transform: translateX(-50%);
+    }
+
+    #node_hitl_gate {
+      top: 320px;
+      left: 30%;
+      transform: translateX(-50%);
+    }
+
+    #node_critic {
+      top: 395px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .node-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .node-status {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    /* Expandable Tool Trace Drawer */
+    .trace-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .trace-header {
+      padding: 0.65rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: var(--bg);
+    }
+
+    .trace-header:hover {
+      background: var(--card);
+    }
+
+    .trace-badge {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-mcp {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--primary);
+    }
+
+    .badge-ai {
+      background: rgba(168, 85, 247, 0.15);
+      color: #a855f7;
+    }
+
+    .trace-json-drawer {
+      display: none;
+      padding: 0.8rem;
+      background: #090d16;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #38bdf8;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .trace-json-drawer.open {
+      display: block;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      max-width: 540px;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--primary);
+      white-space: pre-wrap;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .output-box a {
+      color: var(--primary);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand-title">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M12 2v20M2 12h20" />
+      </svg>
+      <h2>Farmer AI System | Live Process Stream</h2>
+    </div>
+    <div class="header-actions">
+      <span id="userInfoDisplay" style="font-size:0.85rem; color:var(--muted);"></span>
+      <a href="#" id="dashLink" class="btn"><svg class="icon" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" />
+          <rect x="14" y="3" width="7" height="7" />
+          <rect x="14" y="14" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" />
+        </svg> Dashboard</a>
+      <a href="file:///C:/Users/hp/Farmer_Agent/static/admin_dashboard.html" class="btn"><svg class="icon"
+          viewBox="0 0 24 24">
+          <path d="M18 20V10M12 20V4M6 20v-6" />
+        </svg> Admin Metrics</a>
+      <button class="btn" onclick="toggleTheme()"><svg class="icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5" />
+          <path
+            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+        </svg> <span id="themeLabel">Light Mode</span></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <div style="font-weight:600; display:flex; align-items:center; gap:0.4rem;">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg> Farmer AI Query Interface
+      </div>
+
+      <div class="form-group">
+        <label for="langSelect">Language / ቋንቋ / Afaan:</label>
+        <select id="langSelect">
+          <option value="en" selected>English</option>
+          <option value="am">Amharic - አማርኛ</option>
+          <option value="om">Afan Oromo - Afaan Oromoo</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="queryInput">Agricultural Query / ጥያቄ / Gaaffii:</label>
+        <textarea id="queryInput" rows="3"
+          placeholder="e.g. What is the best fertilizer timing for Teff? or የጤፍ ማዳበሪያ አጠቃቀም እንዴት ነው?"></textarea>
+      </div>
+
+      <button class="btn btn-primary" id="submitBtn" onclick="submitQuery()">
+        <svg class="icon" viewBox="0 0 24 24">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg> Execute Agent Pipeline
+      </button>
+
+      <!-- HITL Confirmation Card -->
+      <div id="hitlCard"
+        style="display: none; border: 1.5px solid var(--warning); background: var(--primary-light); padding: 1rem; border-radius: 8px; margin-top: 0.5rem;">
+        <h4
+          style="color: var(--warning); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem; font-weight:600;">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          Action Approval Required
+        </h4>
+        <p id="hitlReasonText" style="margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 500;"></p>
+
+        <!-- Human-readable Editable Parameter Table -->
+        <div id="hitlTableContainer" style="margin: 0.5rem 0;"></div>
+
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+          <button class="btn btn-primary" onclick="respondHITL(true)">Allow & Confirm Action</button>
+          <button class="btn" style="border-color: var(--danger); color: var(--danger);"
+            onclick="respondHITL(false)">Reject Action</button>
+        </div>
+      </div>
+
+      <div class="output-box" id="outputBox"
+        style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:1rem; font-size:0.9rem; margin-top:0.5rem; line-height: 1.6;">
+        Ready for query execution...</div>
+    </div>
+
+    <!-- Dynamic Node Discovery Map -->
+    <div class="card">
+      <div style="font-weight:600; display:flex; align-items:center; gap:0.4rem;">
+        <svg class="icon" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" />
+          <rect x="14" y="3" width="7" height="7" />
+          <rect x="14" y="14" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" />
+        </svg> Dynamic System Process Map
+      </div>
+      <div class="map-canvas" id="mapFlow">
+        <div style="text-align:center; color:var(--muted); font-size:0.85rem; padding:2rem 0;">System map clean. Run a
+          query to discover process nodes live.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Trace Inspector Panel -->
+  <div class="mcp-panel" style="margin: 1.5rem 2rem 2rem 2rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+      <div style="font-weight:600; display:flex; align-items:center; gap:0.4rem;">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg> AI & Tool Interaction Trace List
+      </div>
+      <span id="traceCount" style="font-size:0.8rem; color:var(--muted);">0 interactions logged</span>
+    </div>
+    <div class="interaction-list" id="traceList" style="max-height: 280px; overflow-y: auto;">
+      <div style="font-size:0.85rem; color:var(--muted);">No interactions logged yet. Submit a query to view traces.</div>
+    </div>
+  </div>
+
+  <!-- JSON Inspector Modal -->
+  <div class="modal-overlay" id="jsonModal">
+    <div class="modal-box" style="max-width: 660px; width: 92%;">
+      <div style="font-weight:600; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.6rem;">
+        <span id="jsonModalTitle" style="color:var(--primary); font-size:1rem;">Payload Inspector</span>
+        <button class="btn" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="closeJsonModal()">✕ Close</button>
+      </div>
+      <div>
+        <h5 style="margin: 0.4rem 0; font-size: 0.85rem; color: var(--primary);">📤 Real Request JSON Sent:</h5>
+        <div class="code-box" id="jsonRequestContent" style="max-height: 170px;">Loading...</div>
+      </div>
+      <div>
+        <h5 style="margin: 0.4rem 0; font-size: 0.85rem; color: #34d399;">📥 Real Response JSON Received:</h5>
+        <div class="code-box" id="jsonResponseContent" style="max-height: 170px; color: #34d399;">Loading...</div>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn" onclick="closeJsonModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extra Information Clarification Modal -->
+  <div class="modal-overlay" id="extraInfoModal">
+    <div class="modal-box">
+      <div style="font-weight:600; display:flex; align-items:center; gap:0.4rem; color:var(--primary);">
+        <svg class="icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        Additional Information Required
+      </div>
+      <p id="extraInfoPromptText" style="font-size:0.85rem; color:var(--muted);">Please provide the missing details to
+        complete execution:</p>
+      <div class="form-group">
+        <label for="extraInfoInput">Missing Detail:</label>
+        <input type="text" id="extraInfoInput" placeholder="e.g. Teff, Adama, or 2.5 Hectares">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button class="btn" onclick="closeExtraInfoModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitExtraInfo()">Submit Details</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    let traces = [];
+    let currentHitlActionId = null;
+    let dynamicPipelineNodes = [];
+
+    function resolvePageUrl(pageName) {
+      if (window.location.protocol === 'file:') {
+        const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+        return `${basePath}/${pageName}`;
+      }
+      return `/static/${pageName}`;
+    }
+
+    function getIconForNodeType(typeOrId) {
+      const str = String(typeOrId || '').toLowerCase();
+      if (str.includes('user')) return '<circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>';
+      if (str.includes('translation') || str.includes('multilingual')) return '<path d="m5 8 6 6M4 14l6-6 2 3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>';
+      if (str.includes('planner')) return '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>';
+      if (str.includes('hitl') || str.includes('gate') || str.includes('approval')) return '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>';
+      if (str.includes('validator')) return '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      if (str.includes('critic') || str.includes('synthesizer')) return '<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+      if (str.includes('eval') || str.includes('g-eval')) return '<path d="M18 20V10M12 20V4M6 20v-6"/>';
+      if (str.includes('token') || str.includes('tracker') || str.includes('cost')) return '<circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 9.5H10.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3H9"/>';
+      if (str.includes('weather')) return '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>';
+      if (str.includes('crop') || str.includes('soil')) return '<path d="M12 2v20M2 12h20"/>';
+      if (str.includes('market') || str.includes('price')) return '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>';
+      return '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuthStatus();
+      initWebSocket();
+      initZigZagMap();
+    });
+
+    function initZigZagMap() {
+      dynamicPipelineNodes = [];
+      const container = document.getElementById('mapFlow');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="zigzag-map-container" id="zigzagCanvas" style="min-height: 280px; max-height: 520px; overflow-y: auto;">
+          <svg class="zigzag-svg-layer" id="zigzagSvg"></svg>
+          <div id="dynamicNodesContainer"></div>
+        </div>
+      `;
+      drawDynamicZigZagPaths();
+    }
+
+    function registerDynamicNode(nodeData) {
+      const idx = dynamicPipelineNodes.length;
+      const nodeId = `dyn_node_${idx}`;
+      
+      const topPx = 20 + (idx * 75);
+      const leftPct = (idx % 2 === 0) ? 30 : 70;
+      
+      const iconSvg = nodeData.icon || getIconForNodeType(nodeData.type || nodeData.id || nodeData.label);
+      
+      const nodeRecord = { ...nodeData, id: nodeId, topPx, leftPct };
+      dynamicPipelineNodes.push(nodeRecord);
+
+      const svg = document.getElementById('zigzagSvg');
+      if (svg) {
+        const reqHeight = Math.max(300, topPx + 100);
+        svg.style.height = `${reqHeight}px`;
+      }
+
+      const container = document.getElementById('dynamicNodesContainer');
+      if (!container) return;
+
+      if (idx > 0) {
+        const prevId = dynamicPipelineNodes[idx - 1].id;
+        const prevEl = document.getElementById(prevId);
+        if (prevEl) {
+          prevEl.classList.remove('active');
+          prevEl.classList.add('completed');
+        }
+      }
+
+      const nodeEl = document.createElement('div');
+      nodeEl.className = 'zigzag-node revealed active';
+      nodeEl.id = nodeId;
+      nodeEl.style.top = `${topPx}px`;
+      nodeEl.style.left = `${leftPct}%`;
+      nodeEl.style.transform = 'translateX(-50%)';
+
+      nodeEl.innerHTML = `
+        <div class="zigzag-node-circle">
+          <svg class="icon" viewBox="0 0 24 24">${iconSvg}</svg>
+        </div>
+        <div class="node-label">${escapeHtml(nodeData.label || 'Activity Step')}</div>
+        <div class="node-status" id="status_${nodeId}">${escapeHtml(nodeData.statusText || 'Active')}</div>
+      `;
+      
+      container.appendChild(nodeEl);
+      setTimeout(drawDynamicZigZagPaths, 50);
+    }
+
+    function drawDynamicZigZagPaths() {
+      const svg = document.getElementById('zigzagSvg');
+      if (!svg) return;
+      svg.innerHTML = '';
+      const containerRect = svg.getBoundingClientRect();
+
+      for (let i = 0; i < dynamicPipelineNodes.length - 1; i++) {
+        const node1 = dynamicPipelineNodes[i];
+        const node2 = dynamicPipelineNodes[i + 1];
+
+        const el1 = document.querySelector(`#${node1.id} .zigzag-node-circle`);
+        const el2 = document.querySelector(`#${node2.id} .zigzag-node-circle`);
+        if (!el1 || !el2) continue;
+
+        const r1 = el1.getBoundingClientRect();
+        const r2 = el2.getBoundingClientRect();
+
+        const x1 = (r1.left + r1.width / 2) - containerRect.left;
+        const y1 = (r1.top + r1.height / 2) - containerRect.top;
+        const x2 = (r2.left + r2.width / 2) - containerRect.left;
+        const y2 = (r2.top + r2.height / 2) - containerRect.top;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const midY = (y1 + y2) / 2;
+        const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+
+        path.setAttribute('d', d);
+        path.setAttribute('class', 'zigzag-flow-line visible');
+        svg.appendChild(path);
+      }
+    }
+
+    window.addEventListener('resize', drawDynamicZigZagPaths);
+
+    function checkAuthStatus() {
+      const farmerName = localStorage.getItem('farmer_name');
+      const token = localStorage.getItem('access_token');
+      const infoSpan = document.getElementById('userInfoDisplay');
+      const dashBtn = document.getElementById('dashLink');
+      dashBtn.href = resolvePageUrl('dashboard.html');
+
+      if (token && farmerName) {
+        infoSpan.innerHTML = `<span style="color:var(--primary); font-weight:600;">Farmer: ${farmerName}</span> <button class="btn" style="padding:0.2rem 0.5rem; font-size:0.75rem; margin-left:0.4rem; border-color:var(--danger); color:var(--danger);" onclick="handleLogout()">Logout</button>`;
+      } else {
+        infoSpan.innerHTML = `<a href="${resolvePageUrl('login.html')}" class="btn btn-primary" style="font-size:0.8rem; padding:0.35rem 0.75rem; text-decoration:none; color:white;">🔑 Log In / Register</a>`;
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('farmer_id');
+      localStorage.removeItem('farmer_name');
+      checkAuthStatus();
+      alert('Logged out successfully.');
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('themeLabel').textContent = next === 'dark' ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function initWebSocket() {
+      if (window.location.protocol === 'file:') return;
+      const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/orchestrator`;
+      try {
+        ws = new WebSocket(wsUrl);
+        ws.onmessage = (e) => handleEvent(JSON.parse(e.data));
+        ws.onclose = () => { setTimeout(initWebSocket, 3000); };
+      } catch (err) { }
+    }
+
+    function handleEvent(msg) {
+      if (msg.type === 'node_discovered') {
+        registerDynamicNode({ label: msg.label || 'Discovered Step', type: msg.node_id, statusText: msg.status || 'Active' });
+      }
+      else if (msg.type === 'mcp_tool_call' || msg.type === 'ai_api_call' || msg.type === 'mcp_tool_result') {
+        logTrace(msg);
+        if (msg.type === 'mcp_tool_call') {
+          registerDynamicNode({ label: `Tool: ${msg.tool || 'MCP Tool'}`, type: msg.tool || 'mcp', statusText: 'Executing' });
+        } else if (msg.type === 'ai_api_call') {
+          registerDynamicNode({ label: `AI: ${msg.component || 'LLM Agent'}`, type: 'planner', statusText: 'Planning' });
+        }
+      }
+      else if (msg.type === 'pipeline_completed') {
+        registerDynamicNode({ label: 'Critic & Synthesizer', type: 'critic', statusText: 'Response Ready' });
+        const outputBox = document.getElementById('outputBox');
+        outputBox.innerHTML = parseFormattedMarkdown(msg.answer);
+      }
+    }
+
+    let traceLog = [];
+
+    function logTrace(eventData) {
+      traceLog.unshift(eventData);
+      const countEl = document.getElementById('traceCount');
+      if (countEl) countEl.textContent = `${traceLog.length} interactions logged`;
+
+      const listEl = document.getElementById('traceList');
+      if (!listEl) return;
+      listEl.innerHTML = traceLog.map((item, idx) => {
+        const isMcp = item.type === 'mcp_tool_call' || item.type === 'mcp_tool_result';
+        const title = item.tool || item.component || item.type;
+        const latency = item.execution_time ? `${(item.execution_time * 1000).toFixed(0)}ms` : '';
+        const badgeClass = isMcp ? 'badge-mcp' : 'badge-ai';
+        const badgeText = isMcp ? 'MCP Tool' : 'AI API Call';
+
+        return `
+          <div class="trace-card" onclick="inspectJson(${idx})" style="cursor:pointer;" title="Click to view JSON payload">
+            <div class="trace-header">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span class="trace-badge ${badgeClass}">${badgeText}</span>
+                <strong>${title}</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                <span style="font-size:0.75rem; color:var(--muted);">${latency}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleTraceDrawer(idx) {
+      inspectJson(idx);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function inspectJson(idx) {
+      const item = traceLog[idx];
+      if (!item) return;
+
+      const title = item.tool || item.component || item.type || 'Interaction';
+      document.getElementById('jsonModalTitle').textContent = `Payload Inspector: ${title}`;
+
+      const reqPayload = item.request_payload || {
+        tool: item.tool || item.component,
+        arguments: item.arguments || {},
+        query: item.query
+      };
+
+      const resPayload = item.response_payload || item.result || item.feedback || item;
+
+      document.getElementById('jsonRequestContent').textContent = JSON.stringify(reqPayload, null, 2);
+      document.getElementById('jsonResponseContent').textContent = JSON.stringify(resPayload, null, 2);
+      document.getElementById('jsonModal').classList.add('open');
+    }
+    function closeJsonModal() { document.getElementById('jsonModal').classList.remove('open'); }
+
+    function parseFormattedMarkdown(text) {
+      if (!text) return '';
+
+      let html = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, p1, p2) => {
+        let targetUrl = p2;
+        if (p2.includes('login.html')) targetUrl = resolvePageUrl('login.html');
+        else if (p2.includes('dashboard.html')) targetUrl = resolvePageUrl('dashboard.html');
+        return `<a href="${targetUrl}">${p1}</a>`;
+      });
+
+      const lines = html.split('\n');
+      let inTable = false;
+      let tableHtml = '';
+      let resultLines = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith('|') && line.endsWith('|')) {
+          const cells = line.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+          if (line.includes('---')) continue;
+
+          if (!inTable) {
+            inTable = true;
+            tableHtml = '<table class="styled-table"><thead><tr>';
+            cells.forEach(c => { tableHtml += `<th>${c}</th>`; });
+            tableHtml += '</tr></thead><tbody>';
+          } else {
+            tableHtml += '<tr>';
+            cells.forEach(c => { tableHtml += `<td>${c}</td>`; });
+            tableHtml += '</tr>';
+          }
+        } else {
+          if (inTable) {
+            inTable = false;
+            tableHtml += '</tbody></table>';
+            resultLines.push(tableHtml);
+            tableHtml = '';
+          }
+          resultLines.push(line);
+        }
+      }
+      if (inTable) {
+        tableHtml += '</tbody></table>';
+        resultLines.push(tableHtml);
+      }
+
+      html = resultLines.join('<br>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/###\s*(.*)/g, '<h4 style="margin:0.6rem 0 0.2rem; font-weight:600; color:var(--primary);">$1</h4>');
+      html = html.replace(/(<br>\s*){3,}/g, '<br><br>');
+      return html;
+    }
+
+    async function respondHITL(approved) {
+      if (!currentHitlActionId) return;
+      try {
+        let updatedArgs = {};
+        if (approved) {
+          const inputs = document.querySelectorAll('.hitl-param-input');
+          inputs.forEach(inp => {
+            const k = inp.getAttribute('data-key');
+            let v = inp.value.trim();
+            if (!isNaN(v) && v !== '') {
+              v = v.includes('.') ? parseFloat(v) : parseInt(v, 10);
+            }
+            updatedArgs[k] = v;
+          });
+          registerDynamicNode({ label: 'HITL Gate: Human Confirmed', type: 'hitl', statusText: 'Approved' });
+        } else {
+          registerDynamicNode({ label: 'HITL Gate: Human Rejected', type: 'hitl', statusText: 'Rejected' });
+        }
+
+        const apiBase = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '8000')) ? 'http://127.0.0.1:8000' : '';
+        const token = localStorage.getItem('access_token');
+        const reqHeaders = { 'Content-Type': 'application/json' };
+        if (token) reqHeaders['Authorization'] = `Bearer ${token}`;
+
+        const response = await fetch(`${apiBase}/api/hitl/confirm`, {
+          method: 'POST',
+          headers: reqHeaders,
+          body: JSON.stringify({ action_id: currentHitlActionId, approved: approved, updated_arguments: updatedArgs })
+        });
+        document.getElementById('hitlCard').style.display = 'none';
+
+        if (approved) {
+          window.lastHitlUpdatedArgs = updatedArgs;
+          await submitQuery(true);
+        } else {
+          window.lastHitlUpdatedArgs = null;
+          alert('Action rejected and cancelled.');
+        }
+      } catch (err) {
+        alert('HITL Response error: ' + err.message);
+      }
+    }
+
+    function openExtraInfoModal(promptText) {
+      document.getElementById('extraInfoPromptText').textContent = promptText || 'Please provide the missing details:';
+      document.getElementById('extraInfoInput').value = '';
+      document.getElementById('extraInfoModal').classList.add('open');
+    }
+
+    function closeExtraInfoModal() {
+      document.getElementById('extraInfoModal').classList.remove('open');
+    }
+
+    function submitExtraInfo() {
+      const extraVal = document.getElementById('extraInfoInput').value.trim();
+      if (!extraVal) {
+        alert('Please enter a detail value before submitting.');
+        return;
+      }
+      closeExtraInfoModal();
+      const currentQuery = document.getElementById('queryInput').value;
+      document.getElementById('queryInput').value = `${currentQuery} (${extraVal})`;
+      submitQuery();
+    }
+
+    async function submitQuery(bypassHitl = false) {
+      const q = document.getElementById('queryInput').value.trim();
+      const lang = document.getElementById('langSelect').value;
+      const submitBtn = document.getElementById('submitBtn');
+      const outputBox = document.getElementById('outputBox');
+      const hitlCard = document.getElementById('hitlCard');
+      const storedFarmerId = localStorage.getItem('farmer_id');
+
+      if (!q) {
+        alert('Please enter a query before executing.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      initZigZagMap();
+
+      registerDynamicNode({ label: '1. User Request', type: 'user', statusText: 'Received' });
+      registerDynamicNode({ label: '2. Multilingual Engine', type: 'translation', statusText: 'Translating' });
+
+      if (storedFarmerId) {
+        registerDynamicNode({ label: '3. Farmer Context Auto-Fetch', type: 'context', statusText: 'Grounding Loaded' });
+      }
+
+      registerDynamicNode({ label: '4. Planner Agent', type: 'planner', statusText: 'Deconstructed Steps' });
+
+      outputBox.textContent = 'Orchestrating multi-agent pipeline execution...';
+      if (!bypassHitl) hitlCard.style.display = 'none';
+
+      if (ws && ws.readyState === WebSocket.OPEN && !bypassHitl) {
+        ws.send(JSON.stringify({ action: 'ask', query: q, language: lang }));
+      }
+
+      try {
+        const apiBase = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '8000')) ? 'http://127.0.0.1:8000' : '';
+        const token = localStorage.getItem('access_token');
+        const reqHeaders = { 'Content-Type': 'application/json' };
+        if (token) reqHeaders['Authorization'] = `Bearer ${token}`;
+
+        const payload = {
+          query: q,
+          language: lang,
+          bypass_hitl: bypassHitl,
+          farmer_id: storedFarmerId ? parseInt(storedFarmerId) : null,
+          updated_arguments: (bypassHitl && window.lastHitlUpdatedArgs) ? window.lastHitlUpdatedArgs : null
+        };
+        if (bypassHitl) window.lastHitlUpdatedArgs = null;
+
+        const res = await fetch(`${apiBase}/api/farmer/chat`, {
+          method: 'POST',
+          headers: reqHeaders,
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: 'Server error' }));
+          throw new Error(err.detail || 'Server error');
+        }
+
+        const data = await res.json();
+
+        if (data.hitl_status === 'CLARIFICATION' && data.hitl_payload) {
+          registerDynamicNode({ label: 'Clarification Gate', type: 'hitl', statusText: 'Awaiting Detail' });
+          openExtraInfoModal(data.hitl_payload.prompt || 'Please provide missing details.');
+          outputBox.textContent = 'Awaiting extra information clarification...';
+          return;
+        }
+
+        outputBox.innerHTML = parseFormattedMarkdown(data.final_answer);
+
+        if (data.trace_logs && Array.isArray(data.trace_logs)) {
+          data.trace_logs.forEach(item => {
+            logTrace(item);
+            if (item.type === 'mcp_tool_call' || item.tool) {
+              const toolTitle = item.tool ? `Tool: ${item.tool}` : (item.component || 'Tool Executed');
+              const latStr = item.execution_time ? `${(item.execution_time * 1000).toFixed(0)}ms` : 'Success';
+              registerDynamicNode({ label: toolTitle, type: item.tool || 'mcp', statusText: latStr });
+            }
+          });
+        }
+
+        if (data.hitl_status && data.hitl_status !== 'EXECUTE' && data.hitl_payload) {
+          registerDynamicNode({ label: 'HITL Gate Inspection', type: 'hitl', statusText: 'Approval Required' });
+          hitlCard.style.display = 'block';
+          currentHitlActionId = data.hitl_payload.action_id;
+          document.getElementById('hitlReasonText').textContent = data.hitl_payload.reason || data.hitl_payload.prompt;
+
+          const args = data.hitl_payload.arguments || {};
+          const keys = Object.keys(args);
+          if (keys.length > 0) {
+            let tableHtml = '<table class="styled-table" style="margin: 0.5rem 0;"><thead><tr><th>Action Parameter</th><th>Value (Editable)</th></tr></thead><tbody>';
+            for (const key of keys) {
+              const val = args[key] !== undefined ? args[key] : '';
+              tableHtml += `<tr>
+                <td><strong>${key}</strong></td>
+                <td><input type="text" class="hitl-param-input" data-key="${key}" value="${val}" style="width:100%; padding:0.35rem 0.5rem; border:1px solid var(--border); border-radius:4px; background:var(--card); color:var(--text); font-size:0.85rem;"></td>
+              </tr>`;
+            }
+            tableHtml += '</tbody></table>';
+            document.getElementById('hitlTableContainer').innerHTML = tableHtml;
+          } else {
+            document.getElementById('hitlTableContainer').innerHTML = '';
+          }
+        } else {
+          registerDynamicNode({ label: 'HITL Security Check', type: 'hitl', statusText: 'Auto Approved' });
+          hitlCard.style.display = 'none';
+        }
+
+        registerDynamicNode({ label: 'Validator Agent', type: 'validator', statusText: 'Validated' });
+        registerDynamicNode({ label: 'Critic & Synthesizer', type: 'critic', statusText: 'Synthesized' });
+        registerDynamicNode({ label: 'G-Eval Evaluator', type: 'eval', statusText: 'Trajectory Rated' });
+        registerDynamicNode({ label: 'Financial Token Tracker', type: 'token', statusText: 'Usage Tracked' });
+
+      } catch (err) {
+        outputBox.textContent = 'Execution Error: ' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+
+</html>

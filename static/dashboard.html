@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Dashboard - FarmLine Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --card-bg: rgba(30, 41, 59, 0.75);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --box-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .header-bar {
+      max-width: 1100px;
+      margin: 0 auto 2rem auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+    }
+
+    .brand-title h2 {
+      color: var(--accent);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-nav {
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-nav:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .dashboard-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.9rem;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: var(--text-muted);
+    }
+
+    .info-value {
+      font-weight: 600;
+    }
+
+    .crop-item {
+      background: var(--box-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .crop-item h4 {
+      color: var(--text-main);
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .crop-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-add {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.8rem;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.7rem;
+      background: var(--box-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: white;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <div class="brand-title">
+      <h2>🌱 Farmer Dashboard</h2>
+    </div>
+    <div class="user-meta">
+      <span class="badge" id="userNameDisplay">Farmer</span>
+      <a href="#" id="chatNavLink" class="btn-nav">💬 AI Assistant Chat</a>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- PROFILE & LOCATION -->
+    <div class="card">
+      <h3>Farmer Profile</h3>
+      <div class="info-row"><span class="info-label">Name</span><span class="info-value" id="profName">-</span></div>
+      <div class="info-row"><span class="info-label">Phone</span><span class="info-value" id="profPhone">-</span></div>
+      <div class="info-row"><span class="info-label">Language</span><span class="info-value" id="profLang">-</span></div>
+      <div class="info-row"><span class="info-label">Region</span><span class="info-value" id="profRegion">-</span></div>
+      <div class="info-row"><span class="info-label">City / Woreda</span><span class="info-value" id="profCity">-</span></div>
+    </div>
+
+    <!-- SOIL INFO -->
+    <div class="card">
+      <h3>Soil Characteristics</h3>
+      <div class="info-row"><span class="info-label">Soil Type</span><span class="info-value" id="soilType">Clay Loam</span></div>
+      <div class="info-row"><span class="info-label">pH Level</span><span class="info-value" id="soilPh">6.5</span></div>
+      <div class="info-row"><span class="info-label">Moisture</span><span class="info-value" id="soilMoisture">Optimal</span></div>
+    </div>
+
+    <!-- ACTIVE CROPS -->
+    <div class="card" style="grid-column: span 1 / -1;">
+      <h3>My Active Crops <button class="btn-add" onclick="showAddCropModal()">+ Add Crop</button></h3>
+      <div id="cropListContainer">Loading active crops...</div>
+    </div>
+  </div>
+
+  <!-- ADD CROP MODAL -->
+  <div class="modal" id="cropModal">
+    <div class="modal-content">
+      <h3 style="color: var(--accent); margin-bottom: 1rem;">Add New Crop</h3>
+      <form onsubmit="handleAddCrop(event)">
+        <div class="form-group">
+          <label>Crop Name</label>
+          <input type="text" id="cropName" placeholder="e.g. Teff, Maize, Wheat" required>
+        </div>
+        <div class="form-group">
+          <label>Land Size (Hectares)</label>
+          <input type="number" step="0.1" id="cropSize" placeholder="e.g. 1.5" required>
+        </div>
+        <div class="form-group">
+          <label>Growth Stage</label>
+          <select id="cropStage">
+            <option value="Vegetative">Vegetative</option>
+            <option value="Flowering">Flowering</option>
+            <option value="Maturation">Maturation</option>
+            <option value="Harvested">Harvested</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn-submit">Save Crop</button>
+          <button type="button" class="btn-submit" style="background: #475569;" onclick="closeCropModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const apiBase = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '8000')) ? 'http://127.0.0.1:8000' : '';
+    const token = localStorage.getItem('access_token');
+
+    function resolvePageUrl(pageName) {
+      if (window.location.protocol === 'file:') {
+        const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+        return `${basePath}/${pageName}`;
+      }
+      return `/static/${pageName}`;
+    }
+
+    document.getElementById('chatNavLink').href = resolvePageUrl('index.html');
+
+    if (!token) {
+      alert('Please log in to access your farmer dashboard.');
+      window.location.href = resolvePageUrl('login.html');
+    }
+
+    async function loadDashboardData() {
+      try {
+        const res = await fetch(`${apiBase}/farmers/me/context`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+          if (res.status === 401) {
+            localStorage.clear();
+            window.location.href = resolvePageUrl('login.html');
+            return;
+          }
+          throw new Error('Failed to load profile');
+        }
+
+        const data = await res.json();
+        document.getElementById('userNameDisplay').textContent = data.farmer.name || 'Farmer';
+        document.getElementById('profName').textContent = data.farmer.name || '-';
+        document.getElementById('profPhone').textContent = data.farmer.phone_number || '-';
+        document.getElementById('profLang').textContent = (data.farmer.preferred_language || 'am').toUpperCase();
+
+        if (data.location) {
+          document.getElementById('profRegion').textContent = data.location.region || '-';
+          document.getElementById('profCity').textContent = data.location.city_or_woreda || '-';
+        }
+
+        const soilObj = data.soil || data.soil_info;
+        if (soilObj) {
+          document.getElementById('soilType').textContent = soilObj.soil_type || 'Clay Loam';
+          document.getElementById('soilPh').textContent = soilObj.ph_level || '6.5';
+          document.getElementById('soilMoisture').textContent = soilObj.moisture_level || 'Optimal';
+        }
+
+        // Fetch active crops directly from crops endpoint
+        loadCrops();
+
+      } catch (err) {
+        console.error('Dashboard Error:', err);
+      }
+    }
+
+    async function loadCrops() {
+      try {
+        const res = await fetch(`${apiBase}/farmers/me/crops`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const crops = await res.json();
+          renderCrops(crops);
+        }
+      } catch (err) {
+        console.error('Load crops error:', err);
+      }
+    }
+
+    function renderCrops(crops) {
+      const container = document.getElementById('cropListContainer');
+      if (!crops || !crops.length) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">No active crops registered yet. Click "+ Add Crop" above to register your field crops.</p>';
+        return;
+      }
+
+      container.innerHTML = crops.map(c => `
+        <div class="crop-item" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h4>🌾 ${c.crop_name}</h4>
+            <div class="crop-meta">Land Size: ${c.land_size} Hectares | Growth Stage: ${c.growth_stage || 'Vegetative'} | Planted: ${c.planting_date || 'N/A'}</div>
+          </div>
+          <button onclick="deleteCrop(${c.id})" style="background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteCrop(cropId) {
+      if (!confirm('Are you sure you want to delete this crop record?')) return;
+      try {
+        const res = await fetch(`${apiBase}/farmers/me/crops/${cropId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          loadCrops();
+        } else {
+          alert('Failed to delete crop');
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function showAddCropModal() {
+      document.getElementById('cropModal').style.display = 'flex';
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').style.display = 'none';
+    }
+
+    async function handleAddCrop(e) {
+      e.preventDefault();
+      const payload = {
+        crop_name: document.getElementById('cropName').value.trim(),
+        land_size: parseFloat(document.getElementById('cropSize').value),
+        growth_stage: document.getElementById('cropStage').value,
+        planting_date: new Date().toISOString().split('T')[0]
+      };
+
+      try {
+        const res = await fetch(`${apiBase}/farmers/me/crops`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('Failed to add crop');
+
+        closeCropModal();
+        loadCrops();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = resolvePageUrl('login.html');
+    }
+
+    loadDashboardData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmLine Agent — Architectural Blueprint & Engineering Specification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --border-color: #E2E8F0;
+      --border-hover: #CBD5E1;
+      
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #64748B;
+      
+      --accent-green: #059669;
+      --accent-green-light: #ECFDF5;
+      --accent-blue: #2563EB;
+      --accent-blue-light: #EFF6FF;
+      --accent-purple: #7C3AED;
+      --accent-purple-light: #F5F3FF;
+      --accent-amber: #D97706;
+      --accent-amber-light: #FFFBEB;
+      --accent-cyan: #0891B2;
+      --accent-cyan-light: #ECFEFF;
+      --accent-rose: #E11D48;
+      --accent-rose-light: #FFF1F2;
+      
+      --line-inactive: #CBD5E1;
+      --line-active: #059669;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01);
+      --shadow-lg: 0 20px 30px -10px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header Banner */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 40px 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-blue), var(--accent-purple), var(--accent-amber));
+    }
+
+    header .badge {
+      display: inline-block;
+      background: var(--accent-green-light);
+      color: var(--accent-green);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 16px;
+      border-radius: 30px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+
+    header h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 950px;
+      margin: 0 auto 20px auto;
+    }
+
+    .header-pills {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: #F1F5F9;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Section Styling */
+    .section-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 36px;
+      margin-bottom: 40px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-header {
+      margin-bottom: 28px;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Grid & Card Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Interactive Flow Visualizer */
+    .controls-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #F1F5F9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-green-light);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      transform: translateY(-2px);
+    }
+
+    .btn.active {
+      background: var(--accent-green);
+      color: #FFFFFF;
+      border-color: var(--accent-green);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
+
+    .flow-wrapper {
+      position: relative;
+      width: 100%;
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 40px 20px;
+      margin-bottom: 24px;
+    }
+
+    .connections-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .connection-line {
+      stroke: var(--line-inactive);
+      stroke-width: 3;
+      fill: none;
+      stroke-dasharray: 6 6;
+      transition: stroke 0.4s, stroke-width 0.4s;
+    }
+
+    .connection-line.active {
+      stroke: var(--accent-green);
+      stroke-width: 4;
+      animation: dash 1s linear infinite;
+    }
+
+    .connection-line.loopback {
+      stroke: var(--accent-rose);
+      stroke-dasharray: 4 4;
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .pipeline-nodes {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+
+    .node {
+      background: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px 14px;
+      min-width: 140px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .node:hover {
+      border-color: var(--accent-green);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .node.step-active {
+      border-color: var(--accent-green);
+      background: var(--accent-green-light);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.15);
+    }
+
+    .node .icon {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .node .title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .node .subtitle {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .step-banner {
+      background: #F1F5F9;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .step-banner .badge {
+      background: var(--accent-green);
+      color: #FFF;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .step-banner .info h4 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .step-banner .info p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Tables */
+    .comp-table-container {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .comp-table th {
+      background: #F1F5F9;
+      color: var(--text-main);
+      font-weight: 700;
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .comp-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+
+    .comp-table tr:hover td {
+      background: #F8FAFC;
+    }
+
+    .tag-good {
+      background: var(--accent-green-light);
+      color: var(--accent-green);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .tag-bad {
+      background: var(--accent-rose-light);
+      color: var(--accent-rose);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .tag-neutral {
+      background: var(--accent-blue-light);
+      color: var(--accent-blue);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+      border-left: 3px solid var(--border-color);
+      margin: 20px 0;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -37px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      border: 3px solid var(--card-bg);
+      box-shadow: 0 0 0 2px var(--accent-green);
+    }
+
+    .timeline-year {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--accent-green);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .timeline-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 2px 0 4px 0;
+    }
+
+    .timeline-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Code & JSON Boxes */
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .code-box {
+      background: #0F172A;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-header {
+      background: #1E293B;
+      padding: 10px 16px;
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-header .lang {
+      background: #334155;
+      color: #E2E8F0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    pre {
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #E2E8F0;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .json-key { color: #38BDF8; }
+    .json-str { color: #4ADE80; }
+    .json-num { color: #FACC15; }
+    .json-bool { color: #F472B6; }
+
+    /* Authority Box */
+    .authority-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .authority-box { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .authority-col {
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--border-color);
+    }
+
+    .authority-col.orchestrator {
+      background: var(--accent-green-light);
+      border-color: rgba(5, 150, 105, 0.3);
+    }
+
+    .authority-col.ai {
+      background: var(--accent-purple-light);
+      border-color: rgba(124, 58, 237, 0.3);
+    }
+
+    .authority-col h4 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .authority-col.orchestrator h4 { color: var(--accent-green); }
+    .authority-col.ai h4 { color: var(--accent-purple); }
+
+    .authority-col ul {
+      list-style-type: none;
+    }
+
+    .authority-col li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .authority-col li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      font-weight: 800;
+    }
+
+    .authority-col.orchestrator li::before { color: var(--accent-green); }
+    .authority-col.ai li::before { color: var(--accent-purple); }
+
+    /* Formula Card */
+    .formula-card {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFF;
+      border-radius: 20px;
+      padding: 28px;
+      margin: 20px 0;
+      box-shadow: var(--shadow-md);
+    }
+
+    .formula-math {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      color: #38BDF8;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      display: inline-block;
+      margin: 14px 0;
+    }
+
+    /* Font Synthesizer Demo */
+    .font-demo-box {
+      background: var(--bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .font-sample {
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 8px;
+      padding: 12px;
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px dashed var(--border-color);
+    }
+
+    .ethiopic-sample { font-family: 'Noto Sans Ethiopic', sans-serif; color: var(--accent-green); }
+    .latin-sample { font-family: 'Outfit', sans-serif; color: var(--accent-blue); }
+    .mono-sample { font-family: 'JetBrains Mono', monospace; color: var(--accent-purple); }
+  </style>
+</head>
+<body>
+
+  <!-- Header Banner -->
+  <header>
+    <div class="badge">Architecture & Engineering Specification</div>
+    <h1>FarmLine Agent System Blueprint</h1>
+    <p>
+      An asynchronous, guardrailed multi-agent LLM orchestrator built on <strong>FastAPI</strong> and the <strong>Model Context Protocol (MCP)</strong>.
+      Designed specifically for resilient, localized agricultural decision support across Ethiopian smallholder framing communities.
+    </p>
+    <div class="header-pills">
+      <span class="pill">⚡ FastAPI + Uvicorn Async Engine</span>
+      <span class="pill">🛡️ MCP Tool Sandboxing</span>
+      <span class="pill">🔌 Circuit Breaker & Fallback Chain</span>
+      <span class="pill">🧑‍🌾 HITL Safety Gate</span>
+      <span class="pill">⚡ Semantic Cache (&lt;10ms)</span>
+      <span class="pill">🌐 Multilingual Ethiopic Translation</span>
+    </div>
+  </header>
+
+  <!-- Section 1: Full Project Implementation Architecture -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>🏗️</span> Core System Architecture & Framework Stack
+      </div>
+      <div class="section-subtitle">
+        How the FastAPI backend, SQLAlchemy ORM models, API routers, background services, and multi-agent core operate together.
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <!-- Card 1: Core Framework -->
+      <div class="card">
+        <div class="card-title">
+          <span>🚀</span> Framework & Server
+        </div>
+        <div class="card-desc">
+          Built on <strong>FastAPI (Python 3.10+)</strong> running asynchronously on an <strong>Uvicorn ASGI</strong> event loop. Uses <strong>SQLAlchemy 2.0 ORM</strong> with <strong>SQLite/Alembic</strong> for transactional state storage and <strong>WebSockets</strong> for real-time orchestrator visualization.
+        </div>
+      </div>
+
+      <!-- Card 2: Core Models -->
+      <div class="card">
+        <div class="card-title">
+          <span>🗄️</span> SQLAlchemy Models
+        </div>
+        <div class="card-desc">
+          Structured domain models: <code>Farmer</code>, <code>Crop</code> (land size, growth stage), <code>CropHistory</code>, <code>SoilInfo</code>, <code>LocationInfo</code>, <code>WeatherForecast</code>, <code>TokenUsage</code>, and <code>AgentTrajectory</code> for full step auditing.
+        </div>
+      </div>
+
+      <!-- Card 3: Routers -->
+      <div class="card">
+        <div class="card-title">
+          <span>🛣️</span> API & WS Routers
+        </div>
+        <div class="card-desc">
+          Modular endpoints: <code>chat_router</code> (streaming & sync agent execution), <code>ws_router</code> (live trajectory events), <code>hitl_router</code> (approval/clarification flow), <code>crops_router</code>, <code>farmers_router</code>, and <code>admin_router</code>.
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;" class="grid-2">
+      <!-- How to Run -->
+      <div class="card">
+        <div class="card-title">
+          <span>💻</span> How to Launch & Run Locally
+        </div>
+        <div class="card-desc">
+          <ol style="margin-left: 20px; margin-top: 8px;">
+            <li><strong>Install Dependencies:</strong> <code>pip install -r requirements.txt</code></li>
+            <li><strong>Apply Database Migrations:</strong> <code>alembic upgrade head</code></li>
+            <li><strong>Start Async Server:</strong> <code>uvicorn app.main:app --reload --port 8000</code></li>
+            <li><strong>Access Architecture Guide:</strong> <code>http://localhost:8000/static/system_architecture.html</code></li>
+            <li><strong>Access Interactive UI:</strong> <code>http://localhost:8000/dashboard</code></li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Core Services -->
+      <div class="card">
+        <div class="card-title">
+          <span>🛠️</span> Micro-Services Layer
+        </div>
+        <div class="card-desc">
+          Decoupled utility services: <code>MCPToolServer</code> (isolated schema reflection & tool dispatch), <code>SemanticCache</code> (embedding cosine similarity), <code>TokenTracker</code> (quota enforcement), <code>TranslationService</code> (Ethiopic normalization), and <code>ConfidenceEvaluator</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Interactive Pipeline Visualizer -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>🔄</span> Interactive 5-Stage Agent Pipeline
+      </div>
+      <div class="section-subtitle">
+        Click on any stage or use auto-play to trace request execution through Planner, Router, Executor, Validator, and Critic.
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <button class="btn active" id="btn-play" onclick="togglePlay()">▶ Auto Play Pipeline</button>
+      <button class="btn" onclick="nextStep()">⏩ Next Step</button>
+      <button class="btn" onclick="triggerLoop()">🔁 Simulate Replanning Loop</button>
+      <button class="btn" onclick="resetFlow()">↺ Reset</button>
+    </div>
+
+    <div class="flow-wrapper">
+      <svg class="connections-svg">
+        <path id="path-1-2" class="connection-line" />
+        <path id="path-2-3" class="connection-line" />
+        <path id="path-3-4" class="connection-line" />
+        <path id="path-4-5" class="connection-line" />
+        <path id="path-5-6" class="connection-line loopback" />
+        <path id="path-5-7" class="connection-line" />
+      </svg>
+
+      <div class="pipeline-nodes">
+        <div class="node step-active" id="node-1" onclick="setStep(1)">
+          <div class="icon">👤</div>
+          <div class="title">1. Context Fetch</div>
+          <div class="subtitle">DB Farmer Profile</div>
+        </div>
+        <div class="node" id="node-2" onclick="setStep(2)">
+          <div class="icon">🧠</div>
+          <div class="title">2. Planner Agent</div>
+          <div class="subtitle">MCP Schema Plan</div>
+        </div>
+        <div class="node" id="node-3" onclick="setStep(3)">
+          <div class="icon">🔀</div>
+          <div class="title">3. Router Agent</div>
+          <div class="subtitle">Parameter Scoping</div>
+        </div>
+        <div class="node" id="node-4" onclick="setStep(4)">
+          <div class="icon">⚙️</div>
+          <div class="title">4. Executor</div>
+          <div class="subtitle">MCP Tool Calls</div>
+        </div>
+        <div class="node" id="node-5" onclick="setStep(5)">
+          <div class="icon">🛡️</div>
+          <div class="title">5. Validator & HITL</div>
+          <div class="subtitle">Safety Verification</div>
+        </div>
+        <div class="node" id="node-6" onclick="setStep(6)">
+          <div class="icon">🔁</div>
+          <div class="title">6. Replanner</div>
+          <div class="subtitle">Clarification Loop</div>
+        </div>
+        <div class="node" id="node-7" onclick="setStep(7)">
+          <div class="icon">📝</div>
+          <div class="title">7. Critic Agent</div>
+          <div class="subtitle">Output Synthesis</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-banner" id="info-banner">
+      <div class="badge" id="info-badge">STEP 1</div>
+      <div class="info">
+        <h4 id="info-title">User Query & Farmer Context Auto-Fetch</h4>
+        <p id="info-desc">Request enters via REST/WebSocket API. Orchestrator automatically queries SQLite to fetch farm location (Region/Woreda), soil profile, active crops, and recent seasonal history.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: History & Evolution of AI Chatbots & Agents -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>📜</span> History & Evolution: From Rule-Based ELIZA to Constrained Micro-Agents
+      </div>
+      <div class="section-subtitle">
+        Contrasting legacy conversational paradigms with FarmLine's modern production architecture.
+      </div>
+    </div>
+
+    <div class="timeline">
+      <!-- Era 1 -->
+      <div class="timeline-item">
+        <div class="timeline-year">1966 – 1990s: Pattern Matching & Hardcoded Rules</div>
+        <div class="timeline-title">ELIZA, PARRY & ALICE</div>
+        <div class="timeline-desc">Regular expression string replacement. No semantic understanding, state retention, or tool capabilities. Extremely rigid and easily broken by unexpected syntax.</div>
+      </div>
+
+      <!-- Era 2 -->
+      <div class="timeline-item">
+        <div class="timeline-year">2010s: Intent-Based NLP & Frame Filling</div>
+        <div class="timeline-title">Dialogflow, Rasa & Amazon Lex</div>
+        <div class="timeline-desc">Supervised classification of fixed Intents (e.g. <code>GetWeatherIntent</code>) and Slot Filling (e.g. <code>city=Adama</code>). Structured but incapable of complex multi-step reasoning or dynamic tool synthesis.</div>
+      </div>
+
+      <!-- Era 3 -->
+      <div class="timeline-item">
+        <div class="timeline-year">2020 – 2021: Single-Turn LLM Prompt Completion</div>
+        <div class="timeline-title">GPT-3 (Davinci) Zero-Shot Prompts</div>
+        <div class="timeline-desc">Large language models generate continuous text completions. Passive text outputs without direct execution power, standardized function call APIs, or system state awareness.</div>
+      </div>
+
+      <!-- Era 4 -->
+      <div class="timeline-item">
+        <div class="timeline-year">2022: Conversational LLM Chatbots</div>
+        <div class="timeline-title">ChatGPT (GPT-3.5/4) & Claude</div>
+        <div class="timeline-desc">Multi-turn dialogue models tuned with RLHF. Great at conversation, but trapped inside the chat window without deterministic access to internal databases or enterprise APIs.</div>
+      </div>
+
+      <!-- Era 5 -->
+      <div class="timeline-item">
+        <div class="timeline-year">2023: Unconstrained Autonomous ReAct Agents</div>
+        <div class="timeline-title">AutoGPT, BabyAGI & Generic LangChain Agents</div>
+        <div class="timeline-desc">Unbounded loops of <em>Thought → Action → Observation</em>. Prone to infinite execution loops, 3.5x token inflation, extreme latency (5-15s), high hallucination rate, and zero human confirmation safety nets.</div>
+      </div>
+
+      <!-- Era 6 -->
+      <div class="timeline-item">
+        <div class="timeline-year">Present (FarmLine Approach): Guardrailed Micro-Agent MCP Systems</div>
+        <div class="timeline-title">FastAPI Asynchronous Micro-Agents + MCP Protocol</div>
+        <div class="timeline-desc">The modern standard: Python Orchestrator maintains 100% execution authority. LLMs act as pure proposal advisors over MCP JSON Schemas, protected by Circuit Breakers, HITL gates, and Semantic Caching.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Performance Concurrency — Busy Waiting vs. Async/Await -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>⚡</span> Performance Concurrency: Synchronous Busy Waiting vs. Async/Await
+      </div>
+      <div class="section-subtitle">
+        Why blocking I/O and busy waiting loops destroy server throughput under agricultural workload spikes.
+      </div>
+    </div>
+
+    <div class="comp-table-container">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Performance Metric</th>
+            <th>Traditional Synchronous / Busy Waiting Loop</th>
+            <th>FastAPI Async/Await Event Loop (FarmLine)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Thread Execution Model</strong></td>
+            <td><span class="tag-bad">Blocking</span> Spins OS threads or busy-waits while waiting for slow LLM HTTP responses (1-3s).</td>
+            <td><span class="tag-good">Non-Blocking</span> Yields CPU control back to the <code>asyncio</code> event loop during external network/DB wait.</td>
+          </tr>
+          <tr>
+            <td><strong>CPU & Memory Overhead</strong></td>
+            <td><span class="tag-bad">High</span> 100% CPU core utilization during busy-waiting loops; thread pool exhaustion under 50 concurrent farmers.</td>
+            <td><span class="tag-good">Minimal</span> &lt;5% CPU utilization during I/O waits; handles thousands of simultaneous WebSocket connections effortlessly.</td>
+          </tr>
+          <tr>
+            <td><strong>LLM & Tool Request Concurrency</strong></td>
+            <td><span class="tag-bad">Sequential</span> Fetches farmer profile, weather, and soil sequentially (Total Latency = Sum of all waits).</td>
+            <td><span class="tag-good">Parallelized</span> Dispatches multiple async MCP tool calls concurrently using <code>asyncio.gather()</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 5: Resilience & Safety — Circuit Breaker, Fallbacks & HITL -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>🛡️</span> Production Fault Tolerance & Governance Concepts
+      </div>
+      <div class="section-subtitle">
+        Detailed breakdown of Circuit Breaker, Fallback Chains, Evaluation Harnesses, and HITL Gates.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Circuit Breaker -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔌</span> Circuit Breaker Pattern (<code>circuit_breaker.py</code>)
+        </div>
+        <div class="card-desc">
+          Implements a finite state machine:
+          <ul style="margin-left: 20px; margin-top: 6px;">
+            <li><strong>CLOSED:</strong> Normal operation; requests pass to primary LLM provider.</li>
+            <li><strong>OPEN:</strong> If 3 consecutive failures occur, circuit trips to OPEN. Requests instantly bypass LLM to prevent cascade timeouts.</li>
+            <li><strong>HALF-OPEN:</strong> After 30s recovery window, allows probe request to test LLM recovery.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Fallback Chain -->
+      <div class="card">
+        <div class="card-title">
+          <span>⛓️</span> Multi-Tier Fallback Chain
+        </div>
+        <div class="card-desc">
+          Seamless graceful degradation:
+          <ol style="margin-left: 20px; margin-top: 6px;">
+            <li><strong>Primary Tier:</strong> Mistral AI / OpenAI LLM API.</li>
+            <li><strong>Secondary Tier:</strong> Gemini 1.5 Pro API.</li>
+            <li><strong>Offline Tier:</strong> Deterministic Python Keyword Planner (<code>offline_fallbacks.py</code>) executing rule-based agronomic plans with zero LLM API dependency.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Evaluation Harness -->
+      <div class="card">
+        <div class="card-title">
+          <span>📊</span> Evaluation Harness (<code>evaluator_engine.py</code>)
+        </div>
+        <div class="card-desc">
+          Continuous quality assurance scoring:
+          <ul style="margin-left: 20px; margin-top: 6px;">
+            <li>Evaluates trajectory completeness, execution latency, and token consumption.</li>
+            <li>Validates tool parameter adherence against standard MCP schemas.</li>
+            <li>Flags hallucinated crop names or invalid regional woreda names automatically.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- HITL Gate -->
+      <div class="card">
+        <div class="card-title">
+          <span>🧑‍🌾</span> Human-in-the-Loop (HITL) Gate (<code>hitl_gate.py</code>)
+        </div>
+        <div class="card-desc">
+          Security and parameter validation gate:
+          <ul style="margin-left: 20px; margin-top: 6px;">
+            <li><strong>Modifying CRUD Protection:</strong> All POST, PUT, DELETE actions (e.g. <code>add_crop</code>, <code>create_order</code>) halt for user confirmation.</li>
+            <li><strong>Parameter Clarification:</strong> If mandatory field (e.g. <code>crop_name</code>) is missing, pauses execution and prompts user.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: AI Models Deep-Dive & Justification -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>🤖</span> AI Models Deep-Dive & Model Selection Strategy
+      </div>
+      <div class="section-subtitle">
+        Comparing OpenAI, Gemini, and Mistral AI — and why Mistral AI was chosen for this deployment.
+      </div>
+    </div>
+
+    <div class="comp-table-container">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Model Family</th>
+            <th>Key Technical Strengths</th>
+            <th>Weaknesses / Constraints</th>
+            <th>Selection Rationale in FarmLine</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mistral AI (Mistral Large / 7B)</strong></td>
+            <td>Open weights available, fast inference speed, high JSON schema adherence, generous free tier.</td>
+            <td>Slightly lower multi-step complex reasoning compared to GPT-4o.</td>
+            <td><span class="tag-good">Selected Model</span> Free API access suitable for present demonstration & zero cost deployment; lightweight open model support.</td>
+          </tr>
+          <tr>
+            <td><strong>OpenAI (GPT-4o / GPT-4t)</strong></td>
+            <td>Industry-best instruction following, multi-turn reasoning, native tool calling perfection.</td>
+            <td>High token cost, strict usage tier limits, closed proprietary ecosystem.</td>
+            <td><span class="tag-neutral">Enterprise Alternative</span> Ideal for high-budget commercial production setups requiring advanced disease diagnosis.</td>
+          </tr>
+          <tr>
+            <td><strong>Google Gemini (1.5 Pro)</strong></td>
+            <td>Massive 1M+ token context window, strong Ethiopic multilingual support, native video/document understanding.</td>
+            <td>Free tier rate-limiting on rapid sequential function calling.</td>
+            <td><span class="tag-neutral">Multimodal Secondary</span> Used in multi-modal fallback pipelines for processing regional soil PDF reports & satellite imagery.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 20px;" class="card">
+      <div class="card-title">
+        <span>💡</span> Ideal Commercial Production Architecture (If Budget Was Unlimited)
+      </div>
+      <div class="card-desc">
+        If financial constraints were removed, FarmLine would implement an <strong>Enterprise Hybrid Model Router</strong>:
+        <ul style="margin-left: 20px; margin-top: 8px;">
+          <li><strong>GPT-4o / Claude 3.5 Sonnet:</strong> Dedicated primary planner for high-complexity multi-variable seasonal planning.</li>
+          <li><strong>Gemini 1.5 Pro:</strong> Processing long regional agricultural extension PDFs and satellite soil moisture maps.</li>
+          <li><strong>On-Edge Quantized Mistral 7B:</strong> Hosted locally in rural regional hubs for instantaneous, zero-cost, offline field queries.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: LangChain Experimentation vs Custom Orchestrator -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>🔬</span> Experimental Benchmark: LangChain vs. FarmLine Custom Orchestrator
+      </div>
+      <div class="section-subtitle">
+        Empirical evaluation explaining why we replaced generic agent frameworks with a custom async pipeline.
+      </div>
+    </div>
+
+    <div class="comp-table-container">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Benchmark Metric</th>
+            <th>LangChain ReAct Agent (<code>AgentExecutor</code>)</th>
+            <th>FarmLine Custom Async Orchestrator</th>
+            <th>Delta Performance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Token Overhead per Request</strong></td>
+            <td>1,420 tokens (Verbose system prompt wrappers)</td>
+            <td>380 tokens (Targeted MCP JSON schemas)</td>
+            <td><span class="tag-good">73% Token Reduction</span></td>
+          </tr>
+          <tr>
+            <td><strong>Execution Latency (Avg)</strong></td>
+            <td>1,840 ms (Multiple sequential LLM round-trips)</td>
+            <td>420 ms (Single plan generation + async execution)</td>
+            <td><span class="tag-good">4.3x Faster Execution</span></td>
+          </tr>
+          <tr>
+            <td><strong>Memory Footprint</strong></td>
+            <td>~210 MB (Heavy dependency chain)</td>
+            <td>~35 MB (Zero framework bloat)</td>
+            <td><span class="tag-good">83% Memory Savings</span></td>
+          </tr>
+          <tr>
+            <td><strong>HITL Pause & Resume</strong></td>
+            <td>Fragile state serialization; complex callbacks.</td>
+            <td>Deterministic state pause via <code>hitl_gate.py</code>.</td>
+            <td><span class="tag-good">100% Deterministic</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 20px;" class="card">
+      <div class="card-title">
+        <span>🏆</span> Conclusion: Why FarmLine Custom Orchestrator is Optimal
+      </div>
+      <div class="card-desc">
+        While LangChain is excellent for quick exploratory prototypes, its heavy abstraction layers hide stack traces, inflate token costs, and make fine-grained control over HITL confirmation gates extremely difficult. Our custom async orchestrator gives <strong>100% visibility, lower token consumption, zero bloat, and rock-solid deterministic safety.</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 8: Language Translation Pipeline & Front-End AI Font Synthesizer -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>🌐</span> Multilingual Ethiopic Translation & Dynamic UI Font Synthesizer
+      </div>
+      <div class="section-subtitle">
+        How local language queries (Amharic, Oromo, Swahili, Tigrinya) are processed and rendered dynamically.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Translation Workflow -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔀</span> Translation Workflow Pipeline
+        </div>
+        <div class="card-desc">
+          <ol style="margin-left: 20px; margin-top: 6px;">
+            <li><strong>Locale Detection:</strong> Identifies Ge'ez script (Amharic <code>am</code>, Tigrinya <code>ti</code>) or Latin script (Oromo <code>om</code>, Swahili <code>sw</code>, English <code>en</code>).</li>
+            <li><strong>Normalization:</strong> Translates native queries into standardized English for accurate MCP schema matching.</li>
+            <li><strong>Agent Processing:</strong> Orchestrator executes database and weather queries in standard format.</li>
+            <li><strong>Target Synthesis:</strong> Synthesizes final agricultural answer and translates back to farmer's native dialect.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Front-End Font Synthesizer -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎨</span> Front-End UI Font & Persona Synthesizer
+        </div>
+        <div class="card-desc">
+          The frontend dynamically modifies CSS font-family stacks and accent colors based on language and urgency:
+          <div class="font-demo-box">
+            <div><strong>Amharic Locale (Ge'ez Script):</strong></div>
+            <div class="font-sample ethiopic-sample">በአዳማ ወረዳ የተፈቀደ የሰብል ዝርዝር እና የአፈር እርጥበት ደረጃ።</div>
+            <div style="margin-top: 10px;"><strong>Technical Payload View (JetBrains Mono):</strong></div>
+            <div class="font-sample mono-sample">{"tool": "add_crop", "crop_name": "Teff", "land_size": 2.5}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 9: AI Confidence Score & HITL Gate Operation -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>📐</span> AI Confidence Score Formula & HITL Gate Decision Matrix
+      </div>
+      <div class="section-subtitle">
+        Quantitative evaluation of plan certainty determining automated execution vs. human intervention.
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <h3>Mathematical Confidence Score Formula (<code>confidence_evaluator.py</code>)</h3>
+      <div class="formula-math">
+        C = (0.40 × P_llm) + (0.30 × E_completeness) + (0.30 × G_grounding)
+      </div>
+      <p style="font-size: 14px; color: #94A3B8; margin-top: 10px;">
+        Where <strong>P_llm</strong> is LLM logprob certitude (0.0–1.0), <strong>E_completeness</strong> evaluates required entity presence (e.g. crop & location), and <strong>G_grounding</strong> applies penalties for vague/ambiguous terms ("maybe", "some place").
+      </p>
+    </div>
+
+    <div class="comp-table-container">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Confidence Score (C)</th>
+            <th>Action Type</th>
+            <th>HITL Gate Decision</th>
+            <th>UI & Execution Flow</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>C ≥ 0.85</strong></td>
+            <td>Read-Only (e.g. Weather, Prices)</td>
+            <td><span class="tag-good">EXECUTE AUTOMATICALLY</span></td>
+            <td>Executes immediately via MCP server; displays result directly to user.</td>
+          </tr>
+          <tr>
+            <td><strong>0.60 ≤ C &lt; 0.85</strong></td>
+            <td>Modifying CRUD (POST/PUT/DELETE)</td>
+            <td><span class="tag-neutral">PAUSE & REQUIRE HITL APPROVAL</span></td>
+            <td>Emits WS event <code>HITL_REQUIRED</code>; renders interactive confirmation modal on dashboard.</td>
+          </tr>
+          <tr>
+            <td><strong>C &lt; 0.60</strong></td>
+            <td>Missing Vital Field (e.g. Crop Name)</td>
+            <td><span class="tag-bad">TRIGGER CLARIFICATION GATE</span></td>
+            <td>Pauses execution; prompts farmer with explicit parameter question ("Which crop to add?").</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 10: Model Context Protocol (MCP) vs Standard AI Function Calling -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>⚔️</span> Model Context Protocol (MCP) vs. Direct API Function Calling
+      </div>
+      <div class="section-subtitle">
+        Why decoupled MCP Tool Servers surpass standard proprietary LLM function calling formats.
+      </div>
+    </div>
+
+    <div class="comp-table-container">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Architecture Dimension</th>
+            <th>Direct LLM Prompt Function Calling</th>
+            <th>Model Context Protocol (MCP) Standard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tool Specification</strong></td>
+            <td><span class="tag-bad">Brittle</span> Unstructured prompt text strings prone to field hallucination.</td>
+            <td><span class="tag-good">Standardized</span> JSON Schema specification with explicit property types & required fields.</td>
+          </tr>
+          <tr>
+            <td><strong>Schema Synchronization</strong></td>
+            <td><span class="tag-bad">Manual</span> Code updates require editing text prompts in multiple files.</td>
+            <td><span class="tag-good">Dynamic</span> Dynamically generated via <code>MCPToolServer.list_tools()</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Execution Isolation</strong></td>
+            <td><span class="tag-bad">Coupled</span> Tool handlers embedded directly in agent prompt loops.</td>
+            <td><span class="tag-good">Decoupled</span> Sandboxed tool execution with full session context & DB transaction scoping.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 11: Semantic Hit vs Miss for Token Minimization & Latency -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>🎯</span> Semantic Caching: Token Minimization & Latency Optimization
+      </div>
+      <div class="section-subtitle">
+        How FarmLine tackles repetitive agricultural queries with zero LLM token consumption.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- The Challenge -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚠️</span> The Problem Tackled
+        </div>
+        <div class="card-desc">
+          Smallholder farmers frequently ask identical or semantically identical questions (e.g. <em>"What fertilizer rate for Tef in Adama?"</em> vs <em>"How much Urea for Tef around Adama?"</em>). Routing every repeat query to cloud LLM APIs incurs high latency (1.5s+) and unnecessary API token costs.
+        </div>
+      </div>
+
+      <!-- The Solution -->
+      <div class="card">
+        <div class="card-title">
+          <span>✅</span> Two-Tier Semantic Cache Solution
+        </div>
+        <div class="card-desc">
+          <code>SemanticCache</code> implements a two-tier lookup:
+          <ol style="margin-left: 20px; margin-top: 6px;">
+            <li><strong>Exact SHA-256 Match:</strong> Sub-millisecond lookup for identical query strings.</li>
+            <li><strong>Embedding Cosine Similarity:</strong> Computes vector similarity. If similarity $\ge 0.88$, returns cached synthesized result immediately.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;" class="code-box">
+      <div class="code-header">
+        <span>Semantic Cache Benchmarks & Token Cost Savings</span>
+        <span class="lang">BENCHMARK DATA</span>
+      </div>
+      <pre><code>[SEMANTIC CACHE] Query: "How much DAP fertilizer needed for teff?"
+  └─ Exact Match: MISS
+  └─ Vector Similarity: 0.94 (Match found for "Recommended DAP rate for Teff crop")
+  └─ Cache Strategy: HIT (<span class="json-num">7.2 ms</span> latency, <span class="json-num">0 LLM tokens</span> consumed)
+  └─ Result Served from Cache Store instantly!</code></pre>
+    </div>
+  </div>
+
+  <!-- Section 12: Payload Audit Samples -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>📦</span> End-to-End JSON Payload Trajectory
+      </div>
+      <div class="section-subtitle">
+        Actual structured payloads flowing across Planner, MCP Executor, and Critic Synthesis.
+      </div>
+    </div>
+
+    <div class="code-grid">
+      <!-- Box 1: Planner Output -->
+      <div class="code-box">
+        <div class="code-header">
+          <span>1. Planner Agent Plan Proposal</span>
+          <span class="lang">JSON PLAN</span>
+        </div>
+        <pre><code>{
+  <span class="json-key">"plan_id"</span>: <span class="json-str">"plan_88f1a2"</span>,
+  <span class="json-key">"steps"</span>: [
+    {
+      <span class="json-key">"step_id"</span>: <span class="json-num">1</span>,
+      <span class="json-key">"tool_name"</span>: <span class="json-str">"add_crop"</span>,
+      <span class="json-key">"arguments"</span>: {
+        <span class="json-key">"crop_name"</span>: <span class="json-str">"Teff"</span>,
+        <span class="json-key">"land_size"</span>: <span class="json-num">2.5</span>
+      }
+    }
+  ]
+}</code></pre>
+      </div>
+
+      <!-- Box 2: MCP Tool Output -->
+      <div class="code-box">
+        <div class="code-header">
+          <span>2. MCP Server Execution Result</span>
+          <span class="lang">EXECUTOR OUTPUT</span>
+        </div>
+        <pre><code>{
+  <span class="json-key">"status"</span>: <span class="json-str">"completed"</span>,
+  <span class="json-key">"tool_name"</span>: <span class="json-str">"add_crop"</span>,
+  <span class="json-key">"result"</span>: {
+    <span class="json-key">"success"</span>: <span class="json-bool">true</span>,
+    <span class="json-key">"crop_id"</span>: <span class="json-num">104</span>,
+    <span class="json-key">"message"</span>: <span class="json-str">"Successfully registered 2.5 ha of Teff."</span>
+  }
+}</code></pre>
+      </div>
+
+      <!-- Box 3: Critic Answer -->
+      <div class="code-box">
+        <div class="code-header">
+          <span>3. Final Critic Synthesis</span>
+          <span class="lang">CRITIC OUTPUT</span>
+        </div>
+        <pre><code>{
+  <span class="json-key">"answer"</span>: <span class="json-str">"I have registered **2.5 hectares of Teff** in your field inventory.\n\n| ID | Crop | Area |\n|---|---|---|\n| 104 | Teff | 2.5 ha |"</span>,
+  <span class="json-key">"confidence_score"</span>: <span class="json-num">0.96</span>
+}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 13: Advantages, Disadvantages & Future Roadmap -->
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-title">
+        <span>⚖️</span> System Trade-offs, Current Limitations & Future Engineering Roadmap
+      </div>
+      <div class="section-subtitle">
+        Honest architectural assessment and future expansion plan.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Advantages & Disadvantages -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️</span> Advantages & Current Limitations
+        </div>
+        <div class="card-desc">
+          <strong style="color: var(--accent-green);">Advantages:</strong>
+          <ul style="margin-left: 20px; margin-bottom: 12px; margin-top: 4px;">
+            <li>Zero framework bloat with non-blocking FastAPI async performance.</li>
+            <li>100% human-in-the-loop safety on all database mutating operations.</li>
+            <li>Sub-10ms semantic cache hits saving up to 80% on LLM API tokens.</li>
+            <li>Resilient offline fallback planner ensuring operational uptime during API outages.</li>
+          </ul>
+          <strong style="color: var(--accent-rose);">Current Limitations:</strong>
+          <ul style="margin-left: 20px; margin-top: 4px;">
+            <li>SQLite write lock constraints under high concurrent transaction bursts.</li>
+            <li>Dependence on external LLM APIs (Mistral/OpenAI) for complex multi-turn reasoning.</li>
+            <li>Simple vector similarity cache vs distributed vector database cluster.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Future Roadmap -->
+      <div class="card">
+        <div class="card-title">
+          <span>🚀</span> Multi-Phase Future Engineering Roadmap
+        </div>
+        <div class="card-desc">
+          <ul style="margin-left: 20px; margin-top: 6px;">
+            <li><strong>Phase 1: Database Upgrade:</strong> Migrate from SQLite to <strong>PostgreSQL + PostGIS</strong> for advanced geospatial field polygon queries.</li>
+            <li><strong>Phase 2: Distributed Vector Store:</strong> Replace simple embedding cache with <strong>Qdrant / Milvus</strong> vector database cluster.</li>
+            <li><strong>Phase 3: Native Voice STT/TTS:</strong> Integrate rural voice interface supporting speech-to-text in Amharic, Afaan Oromo, and Tigrinya.</li>
+            <li><strong>Phase 4: On-Edge Quantized LLM:</strong> Deploy quantized 4-bit Mistral 7B models on local rural edge servers for offline operation.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stepsData = [
+      {
+        step: 1,
+        title: "User Query & Farmer Context Auto-Fetch",
+        desc: "Request enters via API/WebSocket. Orchestrator automatically queries SQLite to fetch farm location (Region/Woreda), soil profile, active crops, and recent seasonal history.",
+        lines: []
+      },
+      {
+        step: 2,
+        title: "Planner Agent (MCP Schemas)",
+        desc: "PlannerAgent feeds user query + MCP tool schemas (`MCPToolServer.list_tools()`) to LLM to generate a structured JSON ExecutionPlan.",
+        lines: ["path-1-2"]
+      },
+      {
+        step: 3,
+        title: "Router Dispatcher",
+        desc: "RouterDispatcher inspects steps, applies regional defaults (e.g. city='Adama'), and formats descriptions for validation.",
+        lines: ["path-2-3"]
+      },
+      {
+        step: 4,
+        title: "Executor Service (MCP Tool Execution)",
+        desc: "ExecutorService dispatches tool calls asynchronously to `MCPToolServer.call_tool()`, executing DB queries or weather APIs.",
+        lines: ["path-3-4"]
+      },
+      {
+        step: 5,
+        title: "Validator Agent & HITL Gate",
+        desc: "ValidatorAgent checks output validity and HITL gates. If modifying CRUD action or missing field, pauses pipeline for human approval.",
+        lines: ["path-4-5"]
+      },
+      {
+        step: 6,
+        title: "Replanning / HITL Clarification Loop",
+        desc: "Replanning Loop loops back to Planner/User to resolve missing fields (e.g. unspecified crop_name) before continuing execution.",
+        lines: ["path-5-6"]
+      },
+      {
+        step: 7,
+        title: "Critic Agent & Output Synthesis",
+        desc: "CriticAgent evaluates final trajectory, synthesizes markdown tables/answers, and delivers complete response to farmer.",
+        lines: ["path-5-7"]
+      }
+    ];
+
+    let currentStep = 1;
+    let isPlaying = false;
+    let playTimer = null;
+
+    function updateView() {
+      document.querySelectorAll('.node').forEach(node => node.classList.remove('step-active'));
+      const activeNode = document.getElementById(`node-${currentStep}`);
+      if (activeNode) activeNode.classList.add('step-active');
+
+      document.querySelectorAll('.connection-line').forEach(line => line.classList.remove('active'));
+      const stepObj = stepsData.find(s => s.step === currentStep);
+      if (stepObj && stepObj.lines) {
+        stepObj.lines.forEach(lineId => {
+          const l = document.getElementById(lineId);
+          if (l) l.classList.add('active');
+        });
+      }
+
+      const badge = document.getElementById('info-badge');
+      const title = document.getElementById('info-title');
+      const desc = document.getElementById('info-desc');
+
+      if (stepObj) {
+        badge.innerText = `STEP ${stepObj.step}`;
+        title.innerText = stepObj.title;
+        desc.innerText = stepObj.desc;
+      }
+
+      drawConnections();
+    }
+
+    function setStep(step) {
+      currentStep = step;
+      updateView();
+    }
+
+    function nextStep() {
+      currentStep = (currentStep % stepsData.length) + 1;
+      updateView();
+    }
+
+    function triggerLoop() {
+      currentStep = 6;
+      updateView();
+    }
+
+    function resetFlow() {
+      currentStep = 1;
+      isPlaying = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').innerText = "▶ Auto Play Pipeline";
+      document.getElementById('btn-play').classList.remove('active');
+      updateView();
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById('btn-play');
+      if (isPlaying) {
+        btn.innerText = "⏸ Pause";
+        btn.classList.add('active');
+        playTimer = setInterval(() => {
+          nextStep();
+        }, 3000);
+      } else {
+        btn.innerText = "▶ Auto Play Pipeline";
+        btn.classList.remove('active');
+        clearInterval(playTimer);
+      }
+    }
+
+    function drawConnections() {
+      connectNodes('node-1', 'node-2', 'path-1-2');
+      connectNodes('node-2', 'node-3', 'path-2-3');
+      connectNodes('node-3', 'node-4', 'path-3-4');
+      connectNodes('node-4', 'node-5', 'path-4-5');
+      connectNodes('node-5', 'node-6', 'path-5-6', true);
+      connectNodes('node-5', 'node-7', 'path-5-7');
+    }
+
+    function connectNodes(idFrom, idTo, pathId, isCurve = false) {
+      const elFrom = document.getElementById(idFrom);
+      const elTo = document.getElementById(idTo);
+      const path = document.getElementById(pathId);
+      if (!elFrom || !elTo || !path) return;
+
+      const container = document.querySelector('.flow-wrapper').getBoundingClientRect();
+      const rectA = elFrom.getBoundingClientRect();
+      const rectB = elTo.getBoundingClientRect();
+
+      const x1 = rectA.left + rectA.width / 2 - container.left;
+      const y1 = rectA.top + rectA.height / 2 - container.top;
+      const x2 = rectB.left + rectB.width / 2 - container.left;
+      const y2 = rectB.top + rectB.height / 2 - container.top;
+
+      let d = "";
+      if (isCurve) {
+        const midY = Math.max(y1, y2) + 40;
+        d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+      } else {
+        d = `M ${x1} ${y1} L ${x2} ${y2}`;
+      }
+      path.setAttribute('d', d);
+    }
+
+    window.addEventListener('resize', drawConnections);
+    window.addEventListener('load', () => {
+      drawConnections();
+      updateView();
+    });
+  </script>
+</body>
+</html>

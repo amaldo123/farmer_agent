@@ -1,0 +1,39 @@
+# Environment variables & secrets (CRITICAL for GitHub Push Protection)
+.env
+.env.*
+!.env.example
+
+# Python cache & compiled binaries
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Databases & local storage
+*.db
+*.sqlite
+*.sqlite3
+farmline.db
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

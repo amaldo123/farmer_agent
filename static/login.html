@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Portal - Login & Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --card-bg: rgba(30, 41, 59, 0.75);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --box-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--box-bg);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 1.8rem;
+      border: 1px solid var(--card-border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.7rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: var(--text-main);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: var(--box-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+    }
+
+    .alert {
+      padding: 0.8rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
+
+    .alert-success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+    }
+
+    .nav-link {
+      display: inline-block;
+      margin-top: 1.2rem;
+      text-align: center;
+      width: 100%;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <h1>🌱 FarmLine Portal</h1>
+      <p>Sign in to access your farm dashboard & context</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">Log In</button>
+      <button class="tab-btn" id="registerTab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="loginPhone">Phone Number</label>
+        <input type="text" id="loginPhone" placeholder="e.g. +251911223344" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit">Log In to Farm Dashboard</button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label for="regName">Full Name</label>
+        <input type="text" id="regName" placeholder="e.g. Abebe Bikila" required>
+      </div>
+      <div class="form-group">
+        <label for="regPhone">Phone Number</label>
+        <input type="text" id="regPhone" placeholder="e.g. +251911223344" required>
+      </div>
+      <div class="form-group">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="Minimum 6 characters" required>
+      </div>
+      <div class="form-group">
+        <label for="regLang">Preferred Language</label>
+        <select id="regLang">
+          <option value="am" selected>Amharic - አማርኛ</option>
+          <option value="om">Afan Oromo - Afaan Oromoo</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="regRegion">Region</label>
+        <input type="text" id="regRegion" placeholder="e.g. Oromia, Amhara" required>
+      </div>
+      <div class="form-group">
+        <label for="regCity">City / Woreda</label>
+        <input type="text" id="regCity" placeholder="e.g. Adama, Bishoftu" required>
+      </div>
+      <button type="submit" class="btn-submit">Register Farmer Account</button>
+    </form>
+
+    <a href="#" id="chatBackLink" class="nav-link">← Back to Agricultural Assistant Chat</a>
+  </div>
+
+  <script>
+    const apiBase = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '8000')) ? 'http://127.0.0.1:8000' : '';
+
+    function resolvePageUrl(pageName) {
+      if (window.location.protocol === 'file:') {
+        const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+        return `${basePath}/${pageName}`;
+      }
+      return `/static/${pageName}`;
+    }
+
+    document.getElementById('chatBackLink').href = resolvePageUrl('index.html');
+
+    function switchTab(mode) {
+      document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+      document.getElementById('registerTab').classList.toggle('active', mode === 'register');
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = mode === 'register' ? 'block' : 'none';
+      showAlert('', false);
+    }
+
+    function showAlert(msg, isSuccess = false) {
+      const box = document.getElementById('alertBox');
+      if (!msg) {
+        box.style.display = 'none';
+        return;
+      }
+      box.textContent = msg;
+      box.className = 'alert ' + (isSuccess ? 'alert-success' : 'alert-error');
+      box.style.display = 'block';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch(`${apiBase}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone_number: phone, password: password })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: 'Invalid credentials' }));
+          throw new Error(err.detail || 'Login failed');
+        }
+
+        const data = await res.json();
+        localStorage.setItem('access_token', data.access_token);
+        localStorage.setItem('refresh_token', data.refresh_token);
+
+        // Fetch farmer me info
+        const meRes = await fetch(`${apiBase}/farmers/me`, {
+          headers: { 'Authorization': `Bearer ${data.access_token}` }
+        });
+        if (meRes.ok) {
+          const farmer = await meRes.json();
+          localStorage.setItem('farmer_id', farmer.id);
+          localStorage.setItem('farmer_name', farmer.name);
+        }
+
+        showAlert('Login successful! Redirecting to Dashboard...', true);
+        setTimeout(() => {
+          window.location.href = resolvePageUrl('dashboard.html');
+        }, 1000);
+
+      } catch (err) {
+        showAlert(err.message, false);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('regName').value.trim(),
+        phone_number: document.getElementById('regPhone').value.trim(),
+        password: document.getElementById('regPassword').value,
+        preferred_language: document.getElementById('regLang').value,
+        region: document.getElementById('regRegion').value.trim(),
+        city_or_woreda: document.getElementById('regCity').value.trim()
+      };
+
+      try {
+        const res = await fetch(`${apiBase}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: 'Registration failed' }));
+          throw new Error(err.detail || 'Registration failed');
+        }
+
+        showAlert('Account created! Logging in...', true);
+
+        // Auto login
+        const loginRes = await fetch(`${apiBase}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone_number: payload.phone_number, password: payload.password })
+        });
+        if (loginRes.ok) {
+          const loginData = await loginRes.json();
+          localStorage.setItem('access_token', loginData.access_token);
+          localStorage.setItem('refresh_token', loginData.refresh_token);
+          localStorage.setItem('farmer_name', payload.name);
+          setTimeout(() => {
+            window.location.href = resolvePageUrl('dashboard.html');
+          }, 1000);
+        }
+      } catch (err) {
+        showAlert(err.message, false);
+      }
+    }
+  </script>
+</body>
+</html>
