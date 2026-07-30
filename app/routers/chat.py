@@ -25,7 +25,7 @@ router = APIRouter(tags=["chat"])
 
 agent = BaseAgent()
 translator = TranslationService(agent)
-semantic_cache = SemanticCache(similarity_threshold=0.88)
+semantic_cache = SemanticCache(similarity_threshold=1.2)
 orchestrator = ResilientOrchestrator(agent_service=agent, cache_service=semantic_cache)
 multi_agent_pipeline = AgentOrchestrator(agent_service=agent)
 trajectory_evaluator = TrajectoryEvaluator(agent_service=agent)

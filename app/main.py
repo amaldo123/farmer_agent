@@ -85,6 +85,16 @@ def dashboard_page():
     return {"detail": "Dashboard page not found"}
 
 
+@app.get("/prompts", include_in_schema=False)
+def prompts_page():
+    prompts_path = os.path.join(static_dir, "ai_prompts.html")
+    if os.path.exists(prompts_path):
+        from fastapi.responses import FileResponse
+        return FileResponse(prompts_path, media_type="text/html")
+    return {"detail": "AI Prompts page not found"}
+
+
+
 @app.get("/health", tags=["health"])
 def health_check():
     return {"status": "ok", "version": settings.VERSION}

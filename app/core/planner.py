@@ -101,3 +101,75 @@ class PlannerAgent:
             plan.add_step(ExecutionStep("get_crop_advice", {"crop": crop}, f"Retrieve agricultural management advice for {crop}"))
 
         return plan
+
+    async def evaluate_completion(
+        self,
+        user_query: str,
+        plan: ExecutionPlan,
+        context_prompt: Optional[str] = None,
+        emit_event: Optional[Callable] = None
+    ) -> Dict[str, Any]:
+        """
+        Evaluates whether the executed steps fully satisfy the user's intent.
+        If incomplete, returns additional tool steps to execute.
+        """
+        executed_summary = []
+        for step in plan.steps:
+            executed_summary.append({
+                "tool": step.tool_name,
+                "arguments": step.arguments,
+                "status": step.status,
+                "result": step.result
+            })
+
+        try:
+            from app.services.mcp_server import MCPToolServer
+            mcp_tools = MCPToolServer.list_tools()
+            tools_json = json.dumps(mcp_tools, indent=2)
+        except Exception:
+            tools_json = "[]"
+
+        system_prompt = (
+            "You are an agricultural planning reflection agent.\n"
+            "Your task is to inspect the user's query and the executed tool outputs so far, and determine if the query is FULLY completed or if additional tool steps are required.\n\n"
+            f"Available MCP Tools:\n```json\n{tools_json}\n```\n\n"
+            "OUTPUT FORMAT: Return ONLY a valid JSON object matching this schema:\n"
+            "{\n"
+            '  "is_complete": true | false,\n'
+            '  "reasoning": "Explanation of completion status",\n'
+            '  "next_steps": [{"tool": "tool_name", "arguments": {...}, "description": "..."}]\n'
+            "}\n"
+            "If no further tool steps are required, set is_complete to true and next_steps to []."
+        )
+        if context_prompt:
+            system_prompt += f"\n\n{context_prompt}"
+
+        eval_user_prompt = (
+            f"User Query: {user_query}\n\n"
+            f"Executed Tool Steps & Results So Far:\n{json.dumps(executed_summary, indent=2)}\n\n"
+            "Has the query been fully answered and processed? Return JSON."
+        )
+
+        try:
+            if emit_event:
+                await emit_event({"type": "ai_api_call", "component": "Planner Reflection Evaluator", "prompt": user_query})
+
+            if self.agent and hasattr(self.agent, "run"):
+                raw_response = await self.agent.run(eval_user_prompt, context_prompt=system_prompt)
+                content = raw_response.strip()
+                if content.startswith("```"):
+                    content = re.sub(r'^```(?:json)?\n|\n```$', '', content, flags=re.MULTILINE)
+
+                res = json.loads(content)
+                if isinstance(res, dict):
+                    return {
+                        "is_complete": bool(res.get("is_complete", True)),
+                        "reasoning": str(res.get("reasoning", "Plan evaluated.")),
+                        "next_steps": res.get("next_steps", []) if isinstance(res.get("next_steps"), list) else []
+                    }
+        except Exception as e:
+            print(f"[PLANNER] Completion evaluation exception: {e}")
+
+        # Deterministic default: Mark complete if steps were executed cleanly
+        return {"is_complete": True, "reasoning": "Default completion: all plan steps executed.", "next_steps": []}
+

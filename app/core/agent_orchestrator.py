@@ -50,15 +50,49 @@ class AgentOrchestrator:
 
         AgentConsoleLogger.log_planner(plan.steps)
 
-        # 2. Router Dispatcher
-        plan = await self.router.route(plan)
+        # 2-4. Iterative Execution & Replanning Reflection Loop (max 3 iterations)
+        max_iterations = 3
+        iteration = 0
+        valid = True
+        issues = []
 
-        # 3. Executor Service with DB session
-        plan = await self.executor.execute(plan, db=db, farmer_id=farmer_id, emit_event=emit_event)
+        while iteration < max_iterations:
+            iteration += 1
 
-        # 4. Validator Agent
-        valid, issues = await self.validator.validate(plan)
-        AgentConsoleLogger.log_validator(valid, issues)
+            # 2. Router Dispatcher
+            plan = await self.router.route(plan)
+
+            # 3. Executor Service with DB session
+            plan = await self.executor.execute(plan, db=db, farmer_id=farmer_id, emit_event=emit_event)
+
+            # 4. Validator Agent
+            valid, issues = await self.validator.validate(plan)
+            AgentConsoleLogger.log_validator(valid, issues)
+
+            # 5. Planner Reflection Evaluation: check if trajectory is complete or requires additional steps
+            completion_eval = await self.planner.evaluate_completion(
+                user_query=query,
+                plan=plan,
+                context_prompt=context_prompt,
+                emit_event=emit_event
+            )
+
+            is_complete = completion_eval.get("is_complete", True)
+            next_steps = completion_eval.get("next_steps", [])
+
+            if is_complete or not next_steps:
+                break
+
+            # If incomplete, append new tool steps to plan and continue loop
+            from app.core.agent_models import ExecutionStep
+            for step_data in next_steps:
+                if isinstance(step_data, dict) and step_data.get("tool"):
+                    plan.add_step(ExecutionStep(
+                        tool_name=step_data.get("tool"),
+                        arguments=step_data.get("arguments", {}),
+                        description=step_data.get("description", "")
+                    ))
+
 
         # Synthesize clear agricultural answer from executed tool outputs
         synthesized_answers = []

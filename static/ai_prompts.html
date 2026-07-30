@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmLine Agent — AI System Prompts & Interaction Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card-bg: #1E293B;
+      --border-color: #334155;
+      --border-hover: #475569;
+      
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      
+      --accent-green: #10B981;
+      --accent-green-light: rgba(16, 185, 129, 0.15);
+      --accent-blue: #3B82F6;
+      --accent-blue-light: rgba(59, 130, 246, 0.15);
+      --accent-purple: #8B5CF6;
+      --accent-purple-light: rgba(139, 92, 246, 0.15);
+      --accent-amber: #F59E0B;
+      --accent-amber-light: rgba(245, 158, 11, 0.15);
+      --accent-cyan: #06B6D4;
+      --accent-cyan-light: rgba(6, 182, 212, 0.15);
+      --accent-rose: #F43F5E;
+      
+      --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header Banner */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 40px 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-blue), var(--accent-purple), var(--accent-amber));
+    }
+
+    header .badge {
+      display: inline-block;
+      background: var(--accent-green-light);
+      color: var(--accent-green);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 16px;
+      border-radius: 30px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    header h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 950px;
+      margin: 0 auto 20px auto;
+    }
+
+    /* Navigation Filter Tabs */
+    .filter-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent-green);
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-green);
+      color: #FFFFFF;
+      border-color: var(--accent-green);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Section Styling */
+    .prompt-section {
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    /* Prompt Cards */
+    .prompt-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      transition: all 0.2s ease;
+    }
+
+    .prompt-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .prompt-title-box h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prompt-title-box p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-planner { background: var(--accent-blue-light); color: var(--accent-blue); border: 1px solid rgba(59, 130, 246, 0.3); }
+    .tag-synthesizer { background: var(--accent-green-light); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .tag-critic { background: var(--accent-purple-light); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.3); }
+    .tag-translator { background: var(--accent-amber-light); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .tag-mcp { background: var(--accent-cyan-light); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+
+    /* Code Container & Prompt Box */
+    .code-container {
+      background: #090D16;
+      border: 1px solid #1E293B;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .code-header-bar {
+      background: #0F172A;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1E293B;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .btn-copy {
+      background: #1E293B;
+      border: 1px solid #334155;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-copy:hover {
+      background: var(--accent-green);
+      color: #FFF;
+      border-color: var(--accent-green);
+    }
+
+    pre {
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #E2E8F0;
+      overflow-x: auto;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* Variable highlighting */
+    .var { color: #38BDF8; font-weight: 700; }
+    .keyword { color: #F472B6; font-weight: 700; }
+    .str { color: #4ADE80; }
+    .rule { color: #FACC15; }
+
+    /* Meta Info Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .meta-item {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-item strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Banner -->
+  <header>
+    <div class="badge">AI Interactions & System Prompts Directory</div>
+    <h1>FarmLine Agent Prompt Repository</h1>
+    <p>
+      Complete specification of all system prompts, instruction wrappers, context templates, and guardrail rules used across all AI agent interactions.
+    </p>
+  </header>
+
+  <!-- Filter Navigation Tabs -->
+  <div class="filter-tabs">
+    <button class="tab-btn active" onclick="filterPrompts('all')">All Prompts (6)</button>
+    <button class="tab-btn" onclick="filterPrompts('planner')">Planner Agent</button>
+    <button class="tab-btn" onclick="filterPrompts('synthesizer')">Synthesizer Agent</button>
+    <button class="tab-btn" onclick="filterPrompts('critic')">Critic Agent</button>
+    <button class="tab-btn" onclick="filterPrompts('translator')">Translation Service</button>
+    <button class="tab-btn" onclick="filterPrompts('mcp')">MCP & Context Manager</button>
+  </div>
+
+  <!-- Prompt 1: Planner Agent -->
+  <div class="prompt-section" data-category="planner">
+    <div class="prompt-card">
+      <div class="card-header">
+        <div class="prompt-title-box">
+          <h3>🧠 1. Planner Agent Prompt (Step Generation)</h3>
+          <p>Location: <code>app/core/planner.py</code> — Line 23</p>
+        </div>
+        <span class="tag tag-planner">Planner LLM</span>
+      </div>
+
+      <div class="code-container">
+        <div class="code-header-bar">
+          <span>SYSTEM INSTRUCTION & MCP SCHEMA PROMPT</span>
+          <button class="btn-copy" onclick="copyText('code-1')">Copy Prompt</button>
+        </div>
+        <pre id="code-1">You are an expert agricultural planning agent.
+Below are the standard Model Context Protocol (MCP) tool server definitions exposing available tools and schemas:
+
+```json
+<span class="var">{mcp_tools_json_schemas}</span>
+```
+
+<span class="rule">CRITICAL RULE FOR ADDING CROPS:</span> If the user says 'add me a crop' or asks to add a crop WITHOUT specifying the exact crop name, set <span class="keyword">crop_name to ''</span> so the system can ask for clarification. DO NOT guess or insert default crop names like 'maize' or 'teff'!
+
+<span class="rule">CRITICAL RULE FOR SUGGESTED/RECOMMENDED CROPS:</span> If the user asks to 'add crops from the list you suggested', 'add recommended crops', or 'add crops you recommended', inspect the prior AI suggestions and active crop list in the FARMER CONTEXT. Output separate 'add_crop' steps for EACH recommended crop that is not already in active inventory!
+
+If the user asks for MULTIPLE actions in one prompt, include ALL corresponding step objects in the JSON array.
+
+Output ONLY a valid JSON array of steps matching tool names and parameters without markdown wrapping:
+[{"tool": "tool_name", "arguments": {...}, "description": "..."}]
+
+<span class="var">{farmer_context_prompt}</span></pre>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Called In:</strong> <code>PlannerAgent.plan(...)</code></div>
+        <div class="meta-item"><strong>Input Variables:</strong> <code>user_query</code>, <code>context_prompt</code></div>
+        <div class="meta-item"><strong>Output Format:</strong> JSON array of <code>ExecutionStep</code> objects</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt 2: Answer Synthesizer Agent -->
+  <div class="prompt-section" data-category="synthesizer">
+    <div class="prompt-card">
+      <div class="card-header">
+        <div class="prompt-title-box">
+          <h3>📝 2. Answer Synthesizer Agent Prompt (Response Generation)</h3>
+          <p>Location: <code>app/core/agent_orchestrator.py</code> — Lines 126–145</p>
+        </div>
+        <span class="tag tag-synthesizer">Synthesizer LLM</span>
+      </div>
+
+      <div class="code-container">
+        <div class="code-header-bar">
+          <span>SYNTHESIZER CONTEXT & TOOL RESULT PROMPT</span>
+          <button class="btn-copy" onclick="copyText('code-2')">Copy Prompt</button>
+        </div>
+        <pre id="code-2">You are FarmLine AI, an expert, friendly multilingual agricultural assistant for farmers.
+
+<span class="rule">FORMATTING RULE:</span> When presenting data (such as crop lists, weather forecasts, market prices, soil test parameters, or harvest history), ALWAYS format them into clear, beautifully formatted Markdown tables with headers (| Column 1 | Column 2 |)!
+
+<span class="var">{farmer_context_prompt}</span>
+
+IMPORTANT: The farmer IS currently logged in. Use their active crops, location, and farm details above. Do NOT ask them to log in or ask for their crop list if it is already provided above!
+
+Synthesize a clear, helpful agricultural advice response for the farmer using these executed tool results:
+<span class="var">{context_tool_data_markdown_tables}</span></pre>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Called In:</strong> <code>AgentOrchestrator.run_pipeline(...)</code></div>
+        <div class="meta-item"><strong>Timing:</strong> Executed AFTER tool execution phase</div>
+        <div class="meta-item"><strong>Output Format:</strong> Markdown formatted response with tables</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt 3: Critic Agent -->
+  <div class="prompt-section" data-category="critic">
+    <div class="prompt-card">
+      <div class="card-header">
+        <div class="prompt-title-box">
+          <h3>🔍 3. Critic Agent Prompt (Agricultural Grounding Review)</h3>
+          <p>Location: <code>app/core/critic.py</code> — Lines 13–19</p>
+        </div>
+        <span class="tag tag-critic">Critic LLM</span>
+      </div>
+
+      <div class="code-container">
+        <div class="code-header-bar">
+          <span>CRITIC REVIEW PROMPT</span>
+          <button class="btn-copy" onclick="copyText('code-3')">Copy Prompt</button>
+        </div>
+        <pre id="code-3">Query: <span class="var">{user_query}</span>
+Synthesized Answer: <span class="var">{synthesized_answer}</span>
+Executed Steps: <span class="var">{executed_steps_json}</span>
+
+Evaluate agricultural correctness and grounding. Respond with 'Pass' or constructive critique.</pre>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Called In:</strong> <code>CriticAgent.critique(...)</code></div>
+        <div class="meta-item"><strong>System Role:</strong> "You are an agricultural critic agent."</div>
+        <div class="meta-item"><strong>Output:</strong> Evaluation feedback string</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt 4: Translation Service (To English) -->
+  <div class="prompt-section" data-category="translator">
+    <div class="prompt-card">
+      <div class="card-header">
+        <div class="prompt-title-box">
+          <h3>🌐 4. Translation Service (Native Dialect to English)</h3>
+          <p>Location: <code>app/services/translation_service.py</code> — Lines 46–50</p>
+        </div>
+        <span class="tag tag-translator">Input Translator</span>
+      </div>
+
+      <div class="code-container">
+        <div class="code-header-bar">
+          <span>INPUT TRANSLATION PROMPT</span>
+          <button class="btn-copy" onclick="copyText('code-4')">Copy Prompt</button>
+        </div>
+        <pre id="code-4">Translate the following agricultural query from <span class="var">{source_lang_name}</span> to English.
+Preserve all placeholders like __AGRI_TERM_X__. Return ONLY the translated English text:
+
+<span class="var">{protected_native_text}</span></pre>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Supported Dialects:</strong> Amharic (<code>am</code>), Afan Oromo (<code>om</code>), Tigrinya (<code>ti</code>), Swahili (<code>sw</code>)</div>
+        <div class="meta-item"><strong>Protection Mechanism:</strong> Safeguards terms like "Teff", "NPK", "DAP", "Urea"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt 5: Translation Service (From English to Target Dialect) -->
+  <div class="prompt-section" data-category="translator">
+    <div class="prompt-card">
+      <div class="card-header">
+        <div class="prompt-title-box">
+          <h3>🌍 5. Translation Service (English to Native Dialect)</h3>
+          <p>Location: <code>app/services/translation_service.py</code> — Lines 61–65</p>
+        </div>
+        <span class="tag tag-translator">Output Translator</span>
+      </div>
+
+      <div class="code-container">
+        <div class="code-header-bar">
+          <span>OUTPUT TRANSLATION PROMPT</span>
+          <button class="btn-copy" onclick="copyText('code-5')">Copy Prompt</button>
+        </div>
+        <pre id="code-5">Translate the following agricultural advice response from English into <span class="var">{target_lang_name}</span>.
+Maintain all Markdown formatting and headers. Return ONLY the translated text:
+
+<span class="var">{english_response_text}</span></pre>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Called In:</strong> <code>TranslationService.translate_from_english(...)</code></div>
+        <div class="meta-item"><strong>Formatting Rule:</strong> Preserves Markdown tables and bullet formatting</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt 6: Farmer Context Manager Grounding -->
+  <div class="prompt-section" data-category="mcp">
+    <div class="prompt-card">
+      <div class="card-header">
+        <div class="prompt-title-box">
+          <h3>🧑‍🌾 6. Farmer Context Manager Grounding Injection</h3>
+          <p>Location: <code>app/services/farmer_context_manager.py</code> — Lines 25–45</p>
+        </div>
+        <span class="tag tag-mcp">Context Injector</span>
+      </div>
+
+      <div class="code-container">
+        <div class="code-header-bar">
+          <span>FARMER GROUNDING CONTEXT BLOCK</span>
+          <button class="btn-copy" onclick="copyText('code-6')">Copy Prompt</button>
+        </div>
+        <pre id="code-6">--- FARMER GROUNDING CONTEXT ---
+Farmer Name: <span class="var">{farmer_name}</span> (ID: <span class="var">{farmer_id}</span>)
+Location: Region <span class="var">{region}</span>, Woreda <span class="var">{city_or_woreda}</span>
+Active Crops Inventory:
+<span class="var">{active_crops_list}</span>
+Soil Profile: Soil Type: <span class="var">{soil_type}</span>, pH: <span class="var">{ph_level}</span>, Moisture: <span class="var">{moisture_level}</span>
+Recent Seasonal History: <span class="var">{harvest_history}</span>
+--------------------------------</pre>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Purpose:</strong> Injected directly into Planner and Synthesizer system prompts</div>
+        <div class="meta-item"><strong>Security Benefit:</strong> Prevents AI from hallucinating missing profile data</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function filterPrompts(category) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const sections = document.querySelectorAll('.prompt-section');
+      sections.forEach(sec => {
+        if (category === 'all' || sec.getAttribute('data-category') === category) {
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = 'none';
+        }
+      });
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Prompt copied to clipboard!");
+      });
+    }
+  </script>
+</body>
+</html>
