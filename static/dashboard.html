@@ -3,20 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Farmer Dashboard - FarmLine Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Farmer Dashboard — FarmLine AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      --card-bg: rgba(30, 41, 59, 0.75);
+      --card-bg: rgba(30, 41, 59, 0.7);
       --card-border: rgba(255, 255, 255, 0.1);
       --accent: #10b981;
       --accent-hover: #059669;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --box-bg: #0f172a;
+      --box-bg: rgba(15, 23, 42, 0.6);
     }
 
     * {
@@ -56,6 +54,7 @@
       display: flex;
       align-items: center;
       gap: 1rem;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -122,9 +121,9 @@
     .info-row {
       display: flex;
       justify-content: space-between;
-      padding: 0.5rem 0;
+      padding: 0.6rem 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
     }
 
     .info-row:last-child {
@@ -137,46 +136,58 @@
 
     .info-value {
       font-weight: 600;
+      color: #fff;
+    }
+
+    .btn-add {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--accent);
+      color: white;
     }
 
     .crop-item {
       background: var(--box-bg);
       border: 1px solid var(--card-border);
+      padding: 1rem;
       border-radius: 8px;
-      padding: 0.8rem;
       margin-bottom: 0.8rem;
     }
 
     .crop-item h4 {
-      color: var(--text-main);
-      font-size: 0.95rem;
-      margin-bottom: 0.2rem;
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
     }
 
     .crop-meta {
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
 
-    .btn-add {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 0.4rem 0.8rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
+    /* Modal */
     .modal {
       display: none;
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
       justify-content: center;
       align-items: center;
-      z-index: 100;
     }
 
     .modal-content {
@@ -185,7 +196,9 @@
       border-radius: 12px;
       padding: 1.8rem;
       width: 90%;
-      max-width: 400px;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .form-group {
@@ -196,6 +209,7 @@
       display: block;
       font-size: 0.85rem;
       margin-bottom: 0.3rem;
+      color: var(--text-muted);
     }
 
     .form-group input, .form-group select {
@@ -205,6 +219,13 @@
       border: 1px solid var(--card-border);
       border-radius: 6px;
       color: white;
+      font-family: inherit;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
     }
 
     .btn-submit {
@@ -216,7 +237,6 @@
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
-
     }
   </style>
 </head>
@@ -227,6 +247,7 @@
     </div>
     <div class="user-meta">
       <span class="badge" id="userNameDisplay">Farmer</span>
+      <a href="/predictor" class="btn-nav" style="background:linear-gradient(135deg, #10b981, #3b82f6);">⚡ Direct ML Predictor</a>
       <a href="#" id="chatNavLink" class="btn-nav">💬 AI Assistant Chat</a>
       <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
@@ -235,7 +256,10 @@
   <div class="dashboard-grid">
     <!-- PROFILE & LOCATION -->
     <div class="card">
-      <h3>Farmer Profile</h3>
+      <h3>
+        Farmer Profile & Location 
+        <button class="btn-add" onclick="showLocationModal()">📍 Edit Location</button>
+      </h3>
       <div class="info-row"><span class="info-label">Name</span><span class="info-value" id="profName">-</span></div>
       <div class="info-row"><span class="info-label">Phone</span><span class="info-value" id="profPhone">-</span></div>
       <div class="info-row"><span class="info-label">Language</span><span class="info-value" id="profLang">-</span></div>
@@ -243,11 +267,19 @@
       <div class="info-row"><span class="info-label">City / Woreda</span><span class="info-value" id="profCity">-</span></div>
     </div>
 
-    <!-- SOIL INFO -->
+    <!-- SOIL & CLIMATE INFO -->
     <div class="card">
-      <h3>Soil Characteristics</h3>
+      <h3>
+        Soil & Climate Parameters 
+        <button class="btn-add" onclick="showSoilModal()">⚙️ Edit Parameters</button>
+      </h3>
       <div class="info-row"><span class="info-label">Soil Type</span><span class="info-value" id="soilType">Clay Loam</span></div>
       <div class="info-row"><span class="info-label">pH Level</span><span class="info-value" id="soilPh">6.5</span></div>
+      <div class="info-row"><span class="info-label">Nitrogen (N)</span><span class="info-value" id="soilN">90.0 mg/kg</span></div>
+      <div class="info-row"><span class="info-label">Phosphorus (P)</span><span class="info-value" id="soilP">42.0 mg/kg</span></div>
+      <div class="info-row"><span class="info-label">Potassium (K)</span><span class="info-value" id="soilK">43.0 mg/kg</span></div>
+      <div class="info-row"><span class="info-label">Rainfall</span><span class="info-value" id="soilRainfall">202.9 mm</span></div>
+      <div class="info-row"><span class="info-label">Temperature</span><span class="info-value" id="soilTemp">20.8 °C</span></div>
       <div class="info-row"><span class="info-label">Moisture</span><span class="info-value" id="soilMoisture">Optimal</span></div>
     </div>
 
@@ -258,14 +290,127 @@
     </div>
   </div>
 
+  <!-- EDIT SOIL MODAL -->
+  <div class="modal" id="soilModal">
+    <div class="modal-content">
+      <h3 style="color: var(--accent); margin-bottom: 1rem;">Edit Soil & Climate Characteristics</h3>
+      <form onsubmit="handleUpdateSoil(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Soil Type</label>
+            <select id="editSoilType">
+              <option value="Loamy">Loamy Soil</option>
+              <option value="Clay">Clay Soil</option>
+              <option value="Peaty">Peaty Soil</option>
+              <option value="Sandy">Sandy Soil</option>
+              <option value="Silty">Silty Soil</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>pH Level (0-14)</label>
+            <input type="number" step="0.1" id="editSoilPh" value="6.5" min="0" max="14" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Nitrogen (N) mg/kg</label>
+            <input type="number" step="0.1" id="editSoilN" value="90.0" required>
+          </div>
+          <div class="form-group">
+            <label>Phosphorus (P) mg/kg</label>
+            <input type="number" step="0.1" id="editSoilP" value="42.0" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Potassium (K) mg/kg</label>
+            <input type="number" step="0.1" id="editSoilK" value="43.0" required>
+          </div>
+          <div class="form-group">
+            <label>Rainfall (mm)</label>
+            <input type="number" step="0.1" id="editSoilRainfall" value="202.9" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Temperature (°C)</label>
+            <input type="number" step="0.1" id="editSoilTemp" value="20.8" required>
+          </div>
+          <div class="form-group">
+            <label>Humidity (%)</label>
+            <input type="number" step="0.1" id="editSoilHumidity" value="82.0" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Moisture Level</label>
+          <select id="editSoilMoisture">
+            <option value="Optimal">Optimal</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Dry">Dry</option>
+            <option value="Waterlogged">Waterlogged</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" class="btn-submit">Save Parameters</button>
+          <button type="button" class="btn-submit" style="background: #475569;" onclick="closeSoilModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT LOCATION MODAL -->
+  <div class="modal" id="locationModal">
+    <div class="modal-content">
+      <h3 style="color: var(--accent); margin-bottom: 1rem;">Update Farm Location</h3>
+      <form onsubmit="handleUpdateLocation(event)">
+        <div class="form-group">
+          <label>Region</label>
+          <select id="editRegion">
+            <option value="North">North (Amhara / Tigray)</option>
+            <option value="South">South (Oromia / SNNPR)</option>
+            <option value="East">East (Afar / Somali)</option>
+            <option value="West">West (Gambela / Benishangul)</option>
+            <option value="Oromia">Oromia</option>
+            <option value="Amhara">Amhara</option>
+            <option value="Tigray">Tigray</option>
+            <option value="SNNPR">SNNPR</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>City or Woreda</label>
+          <input type="text" id="editCity" placeholder="e.g. Adama, Hawassa, Bahir Dar" required>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn-submit">Save Location</button>
+          <button type="button" class="btn-submit" style="background: #475569;" onclick="closeLocationModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ADD CROP MODAL -->
   <div class="modal" id="cropModal">
     <div class="modal-content">
-      <h3 style="color: var(--accent); margin-bottom: 1rem;">Add New Crop</h3>
+      <h3 style="color: var(--accent); margin-bottom: 1rem;">Add New Field Crop</h3>
       <form onsubmit="handleAddCrop(event)">
         <div class="form-group">
           <label>Crop Name</label>
-          <input type="text" id="cropName" placeholder="e.g. Teff, Maize, Wheat" required>
+          <select id="cropName">
+            <option value="Maize">Maize</option>
+            <option value="Wheat">Wheat</option>
+            <option value="Teff">Teff</option>
+            <option value="Rice">Rice</option>
+            <option value="Chickpea">Chickpea</option>
+            <option value="Coffee">Coffee</option>
+            <option value="Cotton">Cotton</option>
+            <option value="Sugarcane">Sugarcane</option>
+            <option value="Banana">Banana</option>
+          </select>
         </div>
         <div class="form-group">
           <label>Land Size (Hectares)</label>
@@ -331,16 +476,32 @@
         if (data.location) {
           document.getElementById('profRegion').textContent = data.location.region || '-';
           document.getElementById('profCity').textContent = data.location.city_or_woreda || '-';
+          document.getElementById('editRegion').value = data.location.region || 'North';
+          document.getElementById('editCity').value = data.location.city_or_woreda || '';
         }
 
         const soilObj = data.soil || data.soil_info;
         if (soilObj) {
-          document.getElementById('soilType').textContent = soilObj.soil_type || 'Clay Loam';
+          document.getElementById('soilType').textContent = soilObj.soil_type || 'Loamy';
           document.getElementById('soilPh').textContent = soilObj.ph_level || '6.5';
+          document.getElementById('soilN').textContent = (soilObj.nitrogen || 90.0) + ' mg/kg';
+          document.getElementById('soilP').textContent = (soilObj.phosphorus || 42.0) + ' mg/kg';
+          document.getElementById('soilK').textContent = (soilObj.potassium || 43.0) + ' mg/kg';
+          document.getElementById('soilRainfall').textContent = (soilObj.rainfall || 202.9) + ' mm';
+          document.getElementById('soilTemp').textContent = (soilObj.temperature || 20.8) + ' °C';
           document.getElementById('soilMoisture').textContent = soilObj.moisture_level || 'Optimal';
+
+          document.getElementById('editSoilType').value = soilObj.soil_type || 'Loamy';
+          document.getElementById('editSoilPh').value = soilObj.ph_level || 6.5;
+          document.getElementById('editSoilN').value = soilObj.nitrogen || 90.0;
+          document.getElementById('editSoilP').value = soilObj.phosphorus || 42.0;
+          document.getElementById('editSoilK').value = soilObj.potassium || 43.0;
+          document.getElementById('editSoilRainfall').value = soilObj.rainfall || 202.9;
+          document.getElementById('editSoilTemp').value = soilObj.temperature || 20.8;
+          document.getElementById('editSoilHumidity').value = soilObj.humidity || 82.0;
+          document.getElementById('editSoilMoisture').value = soilObj.moisture_level || 'Optimal';
         }
 
-        // Fetch active crops directly from crops endpoint
         loadCrops();
 
       } catch (err) {
@@ -397,18 +558,80 @@
       }
     }
 
-    function showAddCropModal() {
-      document.getElementById('cropModal').style.display = 'flex';
+    function showAddCropModal() { document.getElementById('cropModal').style.display = 'flex'; }
+    function closeCropModal() { document.getElementById('cropModal').style.display = 'none'; }
+
+    function showSoilModal() { document.getElementById('soilModal').style.display = 'flex'; }
+    function closeSoilModal() { document.getElementById('soilModal').style.display = 'none'; }
+
+    function showLocationModal() { document.getElementById('locationModal').style.display = 'flex'; }
+    function closeLocationModal() { document.getElementById('locationModal').style.display = 'none'; }
+
+    async function handleUpdateSoil(e) {
+      e.preventDefault();
+      const payload = {
+        soil_type: document.getElementById('editSoilType').value,
+        ph_level: parseFloat(document.getElementById('editSoilPh').value),
+        nitrogen: parseFloat(document.getElementById('editSoilN').value),
+        phosphorus: parseFloat(document.getElementById('editSoilP').value),
+        potassium: parseFloat(document.getElementById('editSoilK').value),
+        rainfall: parseFloat(document.getElementById('editSoilRainfall').value),
+        temperature: parseFloat(document.getElementById('editSoilTemp').value),
+        humidity: parseFloat(document.getElementById('editSoilHumidity').value),
+        moisture_level: document.getElementById('editSoilMoisture').value
+      };
+
+      try {
+        const res = await fetch(`${apiBase}/farmers/me/soil`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('Failed to update soil & climate parameters');
+
+        closeSoilModal();
+        loadDashboardData();
+        alert('Soil & climate parameters updated successfully!');
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
-    function closeCropModal() {
-      document.getElementById('cropModal').style.display = 'none';
+    async function handleUpdateLocation(e) {
+      e.preventDefault();
+      const payload = {
+        region: document.getElementById('editRegion').value,
+        city_or_woreda: document.getElementById('editCity').value.trim()
+      };
+
+      try {
+        const res = await fetch(`${apiBase}/farmers/me/location`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('Failed to update location');
+
+        closeLocationModal();
+        loadDashboardData();
+        alert('Farm location updated successfully!');
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     async function handleAddCrop(e) {
       e.preventDefault();
       const payload = {
-        crop_name: document.getElementById('cropName').value.trim(),
+        crop_name: document.getElementById('cropName').value,
         land_size: parseFloat(document.getElementById('cropSize').value),
         growth_stage: document.getElementById('cropStage').value,
         planting_date: new Date().toISOString().split('T')[0]
