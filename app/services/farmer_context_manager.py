@@ -13,22 +13,42 @@ class FarmerContextManager:
 
     @staticmethod
     def build_full_context(db: Session, farmer_id: int) -> Dict[str, Any]:
-        farmer = db.query(Farmer).filter(Farmer.id == farmer_id).first()
+        try:
+            farmer = db.query(Farmer).filter(Farmer.id == farmer_id).first()
+        except Exception as e:
+            db.rollback()
+            try:
+                from app.database import engine, Base
+                import app.models
+                Base.metadata.create_all(bind=engine)
+                farmer = db.query(Farmer).filter(Farmer.id == farmer_id).first()
+            except Exception:
+                db.rollback()
+                farmer = None
+
         if not farmer:
             return {
                 "profile": {"farmer_id": farmer_id, "name": "Unknown Farmer"},
-                "location": {},
-                "soil": {},
+                "location": None,
+                "soil": None,
                 "crops": [],
                 "crop_history": [],
                 "prior_suggestions": []
             }
 
-        location = db.query(Location).filter(Location.farmer_id == farmer_id).first()
-        soil = db.query(SoilInfo).filter(SoilInfo.farmer_id == farmer_id).first()
-        crops = db.query(Crop).filter(Crop.farmer_id == farmer_id).all()
-        crop_histories = db.query(CropHistory).filter(CropHistory.farmer_id == farmer_id).all()
-        prior_suggestions = SuggestionHistoryStore.get_recent_suggestions(db, farmer_id, limit=5)
+        try:
+            location = db.query(Location).filter(Location.farmer_id == farmer_id).first()
+            soil = db.query(SoilInfo).filter(SoilInfo.farmer_id == farmer_id).first()
+            crops = db.query(Crop).filter(Crop.farmer_id == farmer_id).all()
+            crop_histories = db.query(CropHistory).filter(CropHistory.farmer_id == farmer_id).all()
+            prior_suggestions = SuggestionHistoryStore.get_recent_suggestions(db, farmer_id, limit=5)
+        except Exception:
+            db.rollback()
+            location = None
+            soil = None
+            crops = []
+            crop_histories = []
+            prior_suggestions = []
 
         return {
             "farmer": farmer,
@@ -53,7 +73,12 @@ class FarmerContextManager:
         past_sug = ctx.get("prior_suggestions", [])
 
         loc_str = f"{location.city_or_woreda or 'N/A'}, {location.region or 'N/A'}" if location else "N/A"
-        soil_str = f"{soil.soil_type or 'Standard'} (pH {soil.ph_level or 'N/A'}, Moisture: {soil.moisture_level or 'N/A'})" if soil else "Standard"
+        if soil:
+            npk_str = f"N:{soil.nitrogen or 90} P:{soil.phosphorus or 42} K:{soil.potassium or 43}"
+            climate_str = f"Temp:{soil.temperature or 20.8}°C, Rain:{soil.rainfall or 202.9}mm"
+            soil_str = f"{soil.soil_type or 'Loamy'} (pH {soil.ph_level or 6.5}, NPK: {npk_str}, Climate: {climate_str}, Moisture: {soil.moisture_level or 'Optimal'})"
+        else:
+            soil_str = "Standard Loamy (pH 6.5, N:90 P:42 K:43 mg/kg)"
 
         crop_lines = [
             f"  - {c.crop_name} ({c.land_size} ha, planted {c.planting_date.strftime('%Y-%m-%d') if c.planting_date else 'N/A'}, Status: {c.growth_stage})"

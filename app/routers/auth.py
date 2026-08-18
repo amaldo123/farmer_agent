@@ -19,7 +19,15 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(payload: FarmerRegister, db: Session = Depends(get_db)):
     # 1. Check if phone number is already registered
-    existing = db.query(Farmer).filter(Farmer.phone_number == payload.phone_number).first()
+    try:
+        existing = db.query(Farmer).filter(Farmer.phone_number == payload.phone_number).first()
+    except Exception as e:
+        db.rollback()
+        from app.database import engine, Base
+        import app.models
+        Base.metadata.create_all(bind=engine)
+        existing = db.query(Farmer).filter(Farmer.phone_number == payload.phone_number).first()
+
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -48,18 +56,36 @@ def register(payload: FarmerRegister, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(farmer)
 
-    return {
-        "message": "Farmer registered successfully",
-        "farmer_id": farmer.id,
-        "phone_number": farmer.phone_number,
-        "name": farmer.name
-    }
+    # 3. Create tokens
+    access_token = create_access_token(subject=farmer.id)
+    raw_refresh = create_refresh_token()
+    token_hash = hash_token(raw_refresh)
+
+    ref_token_obj = RefreshToken(
+        farmer_id=farmer.id,
+        token_hash=token_hash,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        revoked=False
+    )
+    db.add(ref_token_obj)
+    db.commit()
+
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=raw_refresh
+    )
 
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: FarmerLogin, db: Session = Depends(get_db)):
-    # 1. Fetch farmer by phone
-    farmer = db.query(Farmer).filter(Farmer.phone_number == payload.phone_number).first()
+    try:
+        farmer = db.query(Farmer).filter(Farmer.phone_number == payload.phone_number).first()
+    except Exception as e:
+        db.rollback()
+        from app.database import engine, Base
+        import app.models
+        Base.metadata.create_all(bind=engine)
+        farmer = db.query(Farmer).filter(Farmer.phone_number == payload.phone_number).first()
     if not farmer or not verify_password(payload.password, farmer.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

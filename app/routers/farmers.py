@@ -83,6 +83,12 @@ def update_farmer_soil(
             farmer_id=current_farmer.id,
             soil_type=payload.soil_type,
             ph_level=payload.ph_level,
+            nitrogen=payload.nitrogen,
+            phosphorus=payload.phosphorus,
+            potassium=payload.potassium,
+            rainfall=payload.rainfall,
+            temperature=payload.temperature,
+            humidity=payload.humidity,
             moisture_level=payload.moisture_level
         )
         db.add(soil)
@@ -91,6 +97,18 @@ def update_farmer_soil(
             soil.soil_type = payload.soil_type
         if payload.ph_level is not None:
             soil.ph_level = payload.ph_level
+        if payload.nitrogen is not None:
+            soil.nitrogen = payload.nitrogen
+        if payload.phosphorus is not None:
+            soil.phosphorus = payload.phosphorus
+        if payload.potassium is not None:
+            soil.potassium = payload.potassium
+        if payload.rainfall is not None:
+            soil.rainfall = payload.rainfall
+        if payload.temperature is not None:
+            soil.temperature = payload.temperature
+        if payload.humidity is not None:
+            soil.humidity = payload.humidity
         if payload.moisture_level is not None:
             soil.moisture_level = payload.moisture_level
 
