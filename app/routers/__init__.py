@@ -8,6 +8,7 @@ from app.routers.chat import router as chat_router
 from app.routers.hitl import router as hitl_router
 from app.routers.admin import router as admin_router
 from app.routers.ws_orchestrator import router as ws_router
+from app.routers.predictions import router as predictions_router
 
 __all__ = [
     "auth_router",
@@ -20,4 +21,5 @@ __all__ = [
     "hitl_router",
     "admin_router",
     "ws_router",
+    "predictions_router",
 ]

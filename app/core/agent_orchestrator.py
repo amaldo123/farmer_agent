@@ -137,6 +137,66 @@ class AgentOrchestrator:
                     else:
                         synthesized_answers.append("No harvest history records currently logged.")
 
+                elif "recommended_crop" in step.result:
+                    r = step.result
+                    inputs = r.get("inputs_used", {})
+                    rows = [
+                        "### 🌾 Machine Learning Crop Recommendation Result\n",
+                        "| Parameter / Metric | Value |",
+                        "|---|---|",
+                        f"| **Recommended Crop** | **{r.get('recommended_crop', '').title()}** |",
+                        f"| ML Model Engine | `{r.get('model', 'crop_recommendation_rf')}` |",
+                        f"| Soil Type | {inputs.get('soil_type', 'Loamy')} |",
+                        f"| Region | {inputs.get('region', 'North')} |",
+                        f"| Soil pH | {inputs.get('ph', 6.5)} |",
+                        f"| Soil N-P-K | N:{inputs.get('N',90)} P:{inputs.get('P',42)} K:{inputs.get('K',43)} mg/kg |"
+                    ]
+                    synthesized_answers.append("\n".join(rows))
+
+                elif "recommended_plantation_day" in step.result:
+                    r = step.result
+                    inputs = r.get("inputs_used", {})
+                    rows = [
+                        "### 📅 Optimal Plantation Day Prediction\n",
+                        "| Parameter / Metric | Value |",
+                        "|---|---|",
+                        f"| **Recommended Planting Day** | **Day {r.get('recommended_plantation_day')} of Year** |",
+                        f"| Target Crop | **{inputs.get('crop', 'maize').title()}** |",
+                        f"| ML Model Engine | `{r.get('model', 'plantation_day_tree')}` |",
+                        f"| Region | {inputs.get('region', 'North')} |"
+                    ]
+                    synthesized_answers.append("\n".join(rows))
+
+                elif "estimated_harvest_days" in step.result:
+                    r = step.result
+                    inputs = r.get("inputs_used", {})
+                    rows = [
+                        "### ⏱️ Estimated Harvest Duration Prediction\n",
+                        "| Parameter / Metric | Value |",
+                        "|---|---|",
+                        f"| **Estimated Days Until Harvest** | **{r.get('estimated_harvest_days')} Days** |",
+                        f"| Target Crop | **{inputs.get('crop', 'maize').title()}** |",
+                        f"| ML Model Engine | `{r.get('model', 'harvest_days_tree')}` |",
+                        f"| Region | {inputs.get('region', 'North')} |"
+                    ]
+                    synthesized_answers.append("\n".join(rows))
+
+                elif step.result.get("error") == "INCOMPLETE_PREDICTION_PARAMS":
+                    r = step.result
+                    form = r.get("form", {})
+                    fields = form.get("fields", [])
+                    field_rows = ["| Field Name | Type | Current / Default Value |", "|---|---|---|"]
+                    for f in fields:
+                        field_rows.append(f"| **{f.get('label')}** (`{f.get('name')}`) | {f.get('type')} | {f.get('default')} |")
+                    
+                    form_str = "\n".join(field_rows)
+                    synthesized_answers.append(
+                        f"### {form.get('title', 'Missing Parameter Form')}\n\n"
+                        f"{r.get('message', 'Please fill in missing field parameters:')}\n\n"
+                        f"{form_str}\n\n"
+                        "💡 *You can update these parameters directly in your query, or fill in your [Farm Profile & Soil Characteristics](file:///C:/Users/hp/Farmer_Agent/static/dashboard.html).*"
+                    )
+
                 elif "message" in step.result:
                     synthesized_answers.append(str(step.result["message"]))
                 elif "advice" in step.result:

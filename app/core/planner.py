@@ -62,6 +62,21 @@ class PlannerAgent:
         # Deterministic multi-loop keyword fallback planner
         query_lower = user_query.lower()
 
+        # 0a. ML Crop Recommendation tool
+        if any(phrase in query_lower for phrase in ["what crop", "which crop", "recommend a crop", "crop recommendation", "recommend crop", "what should i plant", "what to plant", "what crop should i plant", "what can i plant"]):
+            plan.add_step(ExecutionStep("crop_recommendation_tool", {}, "Predict recommended crop based on soil and climate conditions"))
+
+        # 0b. ML Plantation Day tool
+        if any(phrase in query_lower for phrase in ["when should i plant", "when to plant", "plantation day", "planting day", "recommend plantation", "planting date", "when can i plant"]):
+            plan.add_step(ExecutionStep("plantation_day_tool", {}, "Predict recommended plantation day for specified conditions and crop"))
+
+        # 0c. ML Harvest Days tool
+        if any(phrase in query_lower for phrase in ["days until harvest", "how many days to harvest", "when to harvest", "harvest days", "estimated harvest", "when should i harvest", "harvest duration"]):
+            plan.add_step(ExecutionStep("harvest_days_tool", {}, "Predict estimated harvest days for specified conditions and crop"))
+
+        if plan.steps:
+            return plan
+
         # 1. Add crop intent
         if "add" in query_lower and ("crop" in query_lower or "teff" in query_lower or "maize" in query_lower or "wheat" in query_lower):
             crop = "Teff" if "teff" in query_lower else ("Maize" if "maize" in query_lower else "Wheat" if "wheat" in query_lower else "General Crop")

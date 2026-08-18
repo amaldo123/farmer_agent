@@ -73,6 +73,51 @@ class HITLGate:
             self.pending_clarifications[clarify_id] = clarify_data
             return "CLARIFICATION", clarify_data
 
+        # 1b. ML Recommendation Form Interception Check (what to plant, when to plant, when to harvest)
+        is_pred_query = any(phrase in query_lower for phrase in [
+            "what crop", "which crop", "what should i plant", "recommend a crop", "crop recommendation",
+            "when to plant", "when should i plant", "plantation day", "planting day",
+            "when to harvest", "days to harvest", "harvest day", "harvest duration"
+        ])
+        is_pred_tool = tool_name in ["crop_recommendation_tool", "plantation_day_tool", "harvest_days_tool"]
+
+        if (is_pred_tool or is_pred_query) and not bypass_hitl:
+            target_tool = tool_name or (
+                "crop_recommendation_tool" if any(phrase in query_lower for phrase in ["what crop", "which crop", "what should i plant", "recommend a crop", "crop recommendation"])
+                else ("plantation_day_tool" if any(phrase in query_lower for phrase in ["when to plant", "when should i plant", "plantation day", "planting day"])
+                else "harvest_days_tool")
+            )
+
+            # Prepare complete parameters form table with default fallbacks for missing fields
+            args_copy = dict(arguments)
+            if "N" not in args_copy or args_copy["N"] is None: args_copy["N"] = 90.0
+            if "P" not in args_copy or args_copy["P"] is None: args_copy["P"] = 42.0
+            if "K" not in args_copy or args_copy["K"] is None: args_copy["K"] = 43.0
+            if "temperature" not in args_copy or args_copy["temperature"] is None: args_copy["temperature"] = 20.8
+            if "humidity" not in args_copy or args_copy["humidity"] is None: args_copy["humidity"] = 82.0
+            if "ph" not in args_copy or args_copy["ph"] is None: args_copy["ph"] = 6.5
+            if "rainfall" not in args_copy or args_copy["rainfall"] is None: args_copy["rainfall"] = 202.9
+            if "soil_type" not in args_copy or args_copy["soil_type"] is None: args_copy["soil_type"] = "Loamy"
+            if "region" not in args_copy or args_copy["region"] is None: args_copy["region"] = "North"
+
+            if target_tool in ["plantation_day_tool", "harvest_days_tool"]:
+                if "crop" not in args_copy or not args_copy["crop"]:
+                    args_copy["crop"] = "maize"
+
+            action_id = f"act_{uuid.uuid4().hex[:8]}"
+            tool_title = target_tool.replace("_", " ").title()
+            action_data = {
+                "action_id": action_id,
+                "tool": target_tool,
+                "arguments": args_copy,
+                "query": query,
+                "reason": f"📋 Field Parameters Form: Please review and complete your field parameters for the {tool_title} model below:",
+                "prompt": f"Please verify or adjust your field parameters before executing {tool_title}:",
+                "timestamp": time.time()
+            }
+            self.pending_actions[action_id] = action_data
+            return "HITL_APPROVAL", action_data
+
         # 2. Modifying Action Check (POST, PUT, DELETE actions always require confirmation)
         is_modifying_query = any(w in query_lower for w in ["add", "insert", "create", "update", "modify", "change", "delete", "remove", "cancel"])
         is_modifying_tool = tool_name in MODIFYING_TOOLS

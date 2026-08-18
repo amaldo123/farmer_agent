@@ -17,9 +17,10 @@ from app.routers import (
     hitl_router,
     admin_router,
     ws_router,
+    predictions_router,
 )
 
-# Ensure tables exist (useful for SQLite test runner / development)
+# Ensure tables exist on startup
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -27,6 +28,19 @@ app = FastAPI(
     version=settings.VERSION,
     description="FarmLine Backend v2 — Multilingual AI Agent System with WebSocket Visualizer"
 )
+
+
+@app.on_event("startup")
+def startup_db_check():
+    import app.models
+    Base.metadata.create_all(bind=engine)
+    try:
+        from app.database import SessionLocal
+        from app.services.farmer_context_manager import FarmerContextManager
+        with SessionLocal() as db:
+            FarmerContextManager.ensure_default_farmer(db)
+    except Exception as e:
+        print(f"[Startup] Default farmer check: {e}")
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,6 +61,7 @@ app.include_router(chat_router)
 app.include_router(hitl_router)
 app.include_router(admin_router)
 app.include_router(ws_router)
+app.include_router(predictions_router)
 
 # Mount static directory if present
 static_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
@@ -92,6 +107,15 @@ def prompts_page():
         from fastapi.responses import FileResponse
         return FileResponse(prompts_path, media_type="text/html")
     return {"detail": "AI Prompts page not found"}
+
+
+@app.get("/predictor", include_in_schema=False)
+def predictor_page():
+    predictor_path = os.path.join(static_dir, "predictor.html")
+    if os.path.exists(predictor_path):
+        from fastapi.responses import FileResponse
+        return FileResponse(predictor_path, media_type="text/html")
+    return {"detail": "Predictor page not found"}
 
 
 

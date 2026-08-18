@@ -34,60 +34,77 @@ class TokenTracker:
         cost = cls.calculate_cost(model_name, prompt_tokens, completion_tokens)
         today_str = datetime.now().strftime("%Y-%m-%d")
 
-        usage = db.query(UserTokenUsage).filter(
-            UserTokenUsage.user_id == str(user_id),
-            UserTokenUsage.date_str == today_str
-        ).first()
+        try:
+            usage = db.query(UserTokenUsage).filter(
+                UserTokenUsage.user_id == str(user_id),
+                UserTokenUsage.date_str == today_str
+            ).first()
 
-        if not usage:
-            usage = UserTokenUsage(
-                user_id=str(user_id),
-                date_str=today_str,
-                prompt_tokens=prompt_tokens,
-                completion_tokens=completion_tokens,
-                total_tokens=total_tokens,
-                total_cost=cost,
-                request_count=1
-            )
-            db.add(usage)
-        else:
-            usage.prompt_tokens += prompt_tokens
-            usage.completion_tokens += completion_tokens
-            usage.total_tokens += total_tokens
-            usage.total_cost = round(usage.total_cost + cost, 6)
-            usage.request_count += 1
+            if not usage:
+                usage = UserTokenUsage(
+                    user_id=str(user_id),
+                    date_str=today_str,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    total_tokens=total_tokens,
+                    total_cost=cost,
+                    request_count=1
+                )
+                db.add(usage)
+            else:
+                usage.prompt_tokens += prompt_tokens
+                usage.completion_tokens += completion_tokens
+                usage.total_tokens += total_tokens
+                usage.total_cost = round(usage.total_cost + cost, 6)
+                usage.request_count += 1
 
-        db.commit()
-        db.refresh(usage)
+            db.commit()
+            db.refresh(usage)
 
-        return {
-            "user_id": str(user_id),
-            "date_str": today_str,
-            "prompt_tokens": usage.prompt_tokens,
-            "completion_tokens": usage.completion_tokens,
-            "total_tokens": usage.total_tokens,
-            "total_cost": usage.total_cost,
-            "request_count": usage.request_count
-        }
-
-    @staticmethod
-    def get_user_daily_usage(db: Session, user_id: str) -> Dict[str, Any]:
-        today_str = datetime.now().strftime("%Y-%m-%d")
-        usage = db.query(UserTokenUsage).filter(
-            UserTokenUsage.user_id == str(user_id),
-            UserTokenUsage.date_str == today_str
-        ).first()
-
-        if usage:
             return {
-                "user_id": usage.user_id,
-                "date_str": usage.date_str,
+                "user_id": str(user_id),
+                "date_str": today_str,
                 "prompt_tokens": usage.prompt_tokens,
                 "completion_tokens": usage.completion_tokens,
                 "total_tokens": usage.total_tokens,
                 "total_cost": usage.total_cost,
                 "request_count": usage.request_count
             }
+        except Exception as e:
+            db.rollback()
+            print(f"[TokenTracker] Note: Could not log token usage to DB: {e}")
+            return {
+                "user_id": str(user_id),
+                "date_str": today_str,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": total_tokens,
+                "total_cost": cost,
+                "request_count": 1
+            }
+
+    @staticmethod
+    def get_user_daily_usage(db: Session, user_id: str) -> Dict[str, Any]:
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        try:
+            usage = db.query(UserTokenUsage).filter(
+                UserTokenUsage.user_id == str(user_id),
+                UserTokenUsage.date_str == today_str
+            ).first()
+
+            if usage:
+                return {
+                    "user_id": usage.user_id,
+                    "date_str": usage.date_str,
+                    "prompt_tokens": usage.prompt_tokens,
+                    "completion_tokens": usage.completion_tokens,
+                    "total_tokens": usage.total_tokens,
+                    "total_cost": usage.total_cost,
+                    "request_count": usage.request_count
+                }
+        except Exception as e:
+            db.rollback()
+            print(f"[TokenTracker] Note: Could not query daily usage from DB: {e}")
 
         return {
             "user_id": str(user_id),

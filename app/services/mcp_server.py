@@ -501,7 +501,6 @@ class FarmerMCPTools:
                     "formatted_context_prompt": prompt_block,
                     "message": f"Successfully loaded farmer context for ID {target_id} ({farmer.name if farmer else 'Farmer'})."
                 }
-
         return {
             "status": "success",
             "farmer_id": farmer_id or 1,
@@ -513,12 +512,194 @@ class FarmerMCPTools:
             "message": "Retrieved default farmer context."
         }
 
+    @classmethod
+    def _safe_float(cls, val, default: float) -> float:
+        if val is None or val == "":
+            return default
+        try:
+            return float(val)
+        except (ValueError, TypeError):
+            return default
+
+    # 12. ML Model 1: Crop Recommendation Tool
+    @classmethod
+    def crop_recommendation_tool(
+        cls, N: Optional[float] = None, P: Optional[float] = None, K: Optional[float] = None,
+        temperature: Optional[float] = None, humidity: Optional[float] = None, ph: Optional[float] = None, rainfall: Optional[float] = None,
+        soil_type: Optional[str] = None, region: Optional[str] = None,
+        db: Optional[Any] = None, farmer_id: Optional[int] = None
+    ) -> Dict[str, Any]:
+        """Use this tool when the user asks for a crop recommendation."""
+        if db and farmer_id:
+            try:
+                from app.services.farmer_context_manager import FarmerContextManager
+                ctx = FarmerContextManager.build_full_context(db, farmer_id)
+                soil = ctx.get("soil")
+                loc = ctx.get("location")
+                if ph is None and soil and hasattr(soil, 'ph_level') and soil.ph_level:
+                    ph = soil.ph_level
+                if soil_type is None and soil and hasattr(soil, 'soil_type') and soil.soil_type:
+                    soil_type = soil.soil_type
+                if region is None and loc and hasattr(loc, 'region') and loc.region:
+                    region = loc.region
+                if N is None and soil and hasattr(soil, 'nitrogen') and soil.nitrogen: N = soil.nitrogen
+                if P is None and soil and hasattr(soil, 'phosphorus') and soil.phosphorus: P = soil.phosphorus
+                if K is None and soil and hasattr(soil, 'potassium') and soil.potassium: K = soil.potassium
+                if temperature is None and soil and hasattr(soil, 'temperature') and soil.temperature: temperature = soil.temperature
+                if humidity is None and soil and hasattr(soil, 'humidity') and soil.humidity: humidity = soil.humidity
+                if rainfall is None and soil and hasattr(soil, 'rainfall') and soil.rainfall: rainfall = soil.rainfall
+            except Exception:
+                pass
+
+        n_val = cls._safe_float(N, 90.0)
+        p_val = cls._safe_float(P, 42.0)
+        k_val = cls._safe_float(K, 43.0)
+        t_val = cls._safe_float(temperature, 20.8)
+        h_val = cls._safe_float(humidity, 82.0)
+        ph_val = cls._safe_float(ph, 6.5)
+        r_val = cls._safe_float(rainfall, 202.9)
+        s_val = str(soil_type or "Loamy")
+        reg_val = str(region or "North")
+
+        from app.services.prediction_service import prediction_service
+        return prediction_service.predict_crop(
+            N=n_val, P=p_val, K=k_val,
+            temperature=t_val, humidity=h_val,
+            ph=ph_val, rainfall=r_val,
+            soil_type=s_val, region=reg_val
+        )
+
+    # 13. ML Model 2: Plantation Day Tool
+    @classmethod
+    def plantation_day_tool(
+        cls, N: Optional[float] = None, P: Optional[float] = None, K: Optional[float] = None,
+        temperature: Optional[float] = None, humidity: Optional[float] = None, ph: Optional[float] = None, rainfall: Optional[float] = None,
+        soil_type: Optional[str] = None, region: Optional[str] = None, crop: Optional[str] = None,
+        db: Optional[Any] = None, farmer_id: Optional[int] = None
+    ) -> Dict[str, Any]:
+        """Use this tool when the user asks for recommended plantation/planting day."""
+        if db and farmer_id:
+            try:
+                from app.services.farmer_context_manager import FarmerContextManager
+                ctx = FarmerContextManager.build_full_context(db, farmer_id)
+                soil = ctx.get("soil")
+                loc = ctx.get("location")
+                crops = ctx.get("crops", [])
+                if ph is None and soil and hasattr(soil, 'ph_level') and soil.ph_level: ph = soil.ph_level
+                if soil_type is None and soil and hasattr(soil, 'soil_type') and soil.soil_type: soil_type = soil.soil_type
+                if region is None and loc and hasattr(loc, 'region') and loc.region: region = loc.region
+                if N is None and soil and hasattr(soil, 'nitrogen') and soil.nitrogen: N = soil.nitrogen
+                if P is None and soil and hasattr(soil, 'phosphorus') and soil.phosphorus: P = soil.phosphorus
+                if K is None and soil and hasattr(soil, 'potassium') and soil.potassium: K = soil.potassium
+                if temperature is None and soil and hasattr(soil, 'temperature') and soil.temperature: temperature = soil.temperature
+                if humidity is None and soil and hasattr(soil, 'humidity') and soil.humidity: humidity = soil.humidity
+                if rainfall is None and soil and hasattr(soil, 'rainfall') and soil.rainfall: rainfall = soil.rainfall
+                if crop is None and crops and len(crops) > 0 and hasattr(crops[0], 'crop_name'): crop = crops[0].crop_name
+            except Exception:
+                pass
+
+        n_val = cls._safe_float(N, 90.0)
+        p_val = cls._safe_float(P, 42.0)
+        k_val = cls._safe_float(K, 43.0)
+        t_val = cls._safe_float(temperature, 20.8)
+        h_val = cls._safe_float(humidity, 82.0)
+        ph_val = cls._safe_float(ph, 6.5)
+        r_val = cls._safe_float(rainfall, 202.9)
+        s_val = str(soil_type or "Loamy")
+        reg_val = str(region or "North")
+        crop_val = str(crop or "maize")
+
+        from app.services.prediction_service import prediction_service
+        return prediction_service.predict_plantation_day(
+            N=n_val, P=p_val, K=k_val,
+            temperature=t_val, humidity=h_val,
+            ph=ph_val, rainfall=r_val,
+            soil_type=s_val, region=reg_val,
+            crop=crop_val
+        )
+
+    # 14. ML Model 3: Harvest Days Tool
+    @classmethod
+    def harvest_days_tool(
+        cls, N: Optional[float] = None, P: Optional[float] = None, K: Optional[float] = None,
+        temperature: Optional[float] = None, humidity: Optional[float] = None, ph: Optional[float] = None, rainfall: Optional[float] = None,
+        soil_type: Optional[str] = None, region: Optional[str] = None, crop: Optional[str] = None,
+        db: Optional[Any] = None, farmer_id: Optional[int] = None
+    ) -> Dict[str, Any]:
+        """Use this tool when the user asks for estimated harvest days."""
+        if db and farmer_id:
+            try:
+                from app.services.farmer_context_manager import FarmerContextManager
+                ctx = FarmerContextManager.build_full_context(db, farmer_id)
+                soil = ctx.get("soil")
+                loc = ctx.get("location")
+                crops = ctx.get("crops", [])
+                if ph is None and soil and hasattr(soil, 'ph_level') and soil.ph_level: ph = soil.ph_level
+                if soil_type is None and soil and hasattr(soil, 'soil_type') and soil.soil_type: soil_type = soil.soil_type
+                if region is None and loc and hasattr(loc, 'region') and loc.region: region = loc.region
+                if N is None and soil and hasattr(soil, 'nitrogen') and soil.nitrogen: N = soil.nitrogen
+                if P is None and soil and hasattr(soil, 'phosphorus') and soil.phosphorus: P = soil.phosphorus
+                if K is None and soil and hasattr(soil, 'potassium') and soil.potassium: K = soil.potassium
+                if temperature is None and soil and hasattr(soil, 'temperature') and soil.temperature: temperature = soil.temperature
+                if humidity is None and soil and hasattr(soil, 'humidity') and soil.humidity: humidity = soil.humidity
+                if rainfall is None and soil and hasattr(soil, 'rainfall') and soil.rainfall: rainfall = soil.rainfall
+                if crop is None and crops and len(crops) > 0 and hasattr(crops[0], 'crop_name'): crop = crops[0].crop_name
+            except Exception:
+                pass
+
+        missing = []
+        if crop is None: missing.append("Target Crop")
+
+        if missing:
+            return {
+                "status": "requires_user_input",
+                "error": "INCOMPLETE_PREDICTION_PARAMS",
+                "tool_name": "harvest_days_tool",
+                "missing_fields": missing,
+                "message": "⚠️ Target Crop Required: Please specify which crop you want to calculate harvest duration for or select it in the form below.",
+                "form": {
+                    "title": "⏱️ Harvest Duration Calculation Form",
+                    "fields": [
+                        {"name": "crop", "label": "Target Crop", "type": "select", "options": ["maize", "wheat", "teff", "rice", "chickpea", "coffee", "cotton", "sugarcane", "banana"], "default": "maize"},
+                        {"name": "N", "label": "Nitrogen (N) mg/kg", "type": "number", "default": cls._safe_float(N, 90.0)},
+                        {"name": "P", "label": "Phosphorus (P) mg/kg", "type": "number", "default": cls._safe_float(P, 42.0)},
+                        {"name": "K", "label": "Potassium (K) mg/kg", "default": cls._safe_float(K, 43.0)},
+                        {"name": "temperature", "label": "Temperature (°C)", "type": "number", "default": cls._safe_float(temperature, 20.8)},
+                        {"name": "humidity", "label": "Humidity (%)", "type": "number", "default": cls._safe_float(humidity, 82.0)},
+                        {"name": "ph", "label": "Soil pH", "type": "number", "default": cls._safe_float(ph, 6.5)},
+                        {"name": "rainfall", "label": "Rainfall (mm)", "type": "number", "default": cls._safe_float(rainfall, 202.9)},
+                        {"name": "soil_type", "label": "Soil Type", "type": "select", "options": ["Loamy", "Clay", "Peaty", "Sandy", "Silty"], "default": soil_type or "Loamy"},
+                        {"name": "region", "label": "Region", "type": "select", "options": ["North", "South", "East", "West", "Oromia", "Amhara"], "default": region or "North"}
+                    ]
+                }
+            }
+
+        n_val = cls._safe_float(N, 90.0)
+        p_val = cls._safe_float(P, 42.0)
+        k_val = cls._safe_float(K, 43.0)
+        t_val = cls._safe_float(temperature, 20.8)
+        h_val = cls._safe_float(humidity, 82.0)
+        ph_val = cls._safe_float(ph, 6.5)
+        r_val = cls._safe_float(rainfall, 202.9)
+        s_val = str(soil_type or "Loamy")
+        reg_val = str(region or "North")
+        crop_val = str(crop or "maize")
+
+        from app.services.prediction_service import prediction_service
+        return prediction_service.predict_harvest_days(
+            N=n_val, P=p_val, K=k_val,
+            temperature=t_val, humidity=h_val,
+            ph=ph_val, rainfall=r_val,
+            soil_type=s_val, region=reg_val,
+            crop=crop_val
+        )
+
 
 PROTECTED_FARMER_TOOLS = {
     "add_crop", "update_crop", "delete_crop", "get_crop_list",
     "update_soil_info", "update_location_info", "add_crop_history",
     "get_crop_history_list", "list_user_locations", "add_user_location",
-    "get_farmer_profile", "get_farmer_context"
+    "get_farmer_profile"
 }
 
 
@@ -549,6 +730,9 @@ class MCPToolServer:
         "add_crop_history": FarmerMCPTools.add_crop_history,
         "get_crop_history_list": FarmerMCPTools.get_crop_history_list,
         "get_farmer_context": FarmerMCPTools.get_farmer_context,
+        "crop_recommendation_tool": FarmerMCPTools.crop_recommendation_tool,
+        "plantation_day_tool": FarmerMCPTools.plantation_day_tool,
+        "harvest_days_tool": FarmerMCPTools.harvest_days_tool,
     }
 
     @classmethod
@@ -755,6 +939,62 @@ class MCPToolServer:
                 "parameters": {
                     "type": "object",
                     "properties": {}
+                }
+            },
+            {
+                "name": "crop_recommendation_tool",
+                "description": "Use this tool when the user wants a crop recommendation.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "N": {"type": "number", "description": "Nitrogen level (mg/kg)"},
+                        "P": {"type": "number", "description": "Phosphorus level (mg/kg)"},
+                        "K": {"type": "number", "description": "Potassium level (mg/kg)"},
+                        "temperature": {"type": "number", "description": "Temperature in °C"},
+                        "humidity": {"type": "number", "description": "Relative humidity %"},
+                        "ph": {"type": "number", "description": "Soil pH level (0-14)"},
+                        "rainfall": {"type": "number", "description": "Rainfall in mm"},
+                        "soil_type": {"type": "string", "description": "Soil type (Clay, Loamy, Peaty, Sandy, Silty)"},
+                        "region": {"type": "string", "description": "Region name (East, North, South, West, Amhara, Oromia, etc.)"}
+                    }
+                }
+            },
+            {
+                "name": "plantation_day_tool",
+                "description": "Use this tool when the user wants to know the recommended plantation/planting day.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "N": {"type": "number", "description": "Nitrogen level (mg/kg)"},
+                        "P": {"type": "number", "description": "Phosphorus level (mg/kg)"},
+                        "K": {"type": "number", "description": "Potassium level (mg/kg)"},
+                        "temperature": {"type": "number", "description": "Temperature in °C"},
+                        "humidity": {"type": "number", "description": "Relative humidity %"},
+                        "ph": {"type": "number", "description": "Soil pH level (0-14)"},
+                        "rainfall": {"type": "number", "description": "Rainfall in mm"},
+                        "soil_type": {"type": "string", "description": "Soil type (Clay, Loamy, Peaty, Sandy, Silty)"},
+                        "region": {"type": "string", "description": "Region name (East, North, South, West, Amhara, Oromia, etc.)"},
+                        "crop": {"type": "string", "description": "Target crop name"}
+                    }
+                }
+            },
+            {
+                "name": "harvest_days_tool",
+                "description": "Use this tool when the user wants to know the estimated number of days until harvest.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "N": {"type": "number", "description": "Nitrogen level (mg/kg)"},
+                        "P": {"type": "number", "description": "Phosphorus level (mg/kg)"},
+                        "K": {"type": "number", "description": "Potassium level (mg/kg)"},
+                        "temperature": {"type": "number", "description": "Temperature in °C"},
+                        "humidity": {"type": "number", "description": "Relative humidity %"},
+                        "ph": {"type": "number", "description": "Soil pH level (0-14)"},
+                        "rainfall": {"type": "number", "description": "Rainfall in mm"},
+                        "soil_type": {"type": "string", "description": "Soil type (Clay, Loamy, Peaty, Sandy, Silty)"},
+                        "region": {"type": "string", "description": "Region name (East, North, South, West, Amhara, Oromia, etc.)"},
+                        "crop": {"type": "string", "description": "Target crop name"}
+                    }
                 }
             }
         ]
